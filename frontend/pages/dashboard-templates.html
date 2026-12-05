@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Templates — QueryAgent</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="icon" sizes="any" href="../favicon.ico">
+  <meta name="description" content="Choose a dashboard template to visualize your business data with QueryAgent.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/base/reset.css">
+  <link rel="stylesheet" href="../css/base/variables.css">
+  <link rel="stylesheet" href="../css/base/typography.css">
+  <link rel="stylesheet" href="../css/components/sidebar.css">
+  <link rel="stylesheet" href="../css/components/header.css">
+  <link rel="stylesheet" href="../css/components/buttons.css">
+  <link rel="stylesheet" href="../css/components/cards.css">
+  <link rel="stylesheet" href="../css/pages/dashboard-templates.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="dashboard-templates-page">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M8 9h8"/>
+          </svg>
+        </span>
+        <span class="sidebar__brand-name">QueryAgent</span>
+      </div>
+
+      <button class="btn-primary sidebar__new-chat" id="new-chat-btn" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-item nav-item--active" href="dashboard-templates.html" data-nav="dashboard" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Dashboard</span>
+          </a></li>
+          <li><a class="nav-item" href="database.html" data-nav="database">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5"/>
+              <path d="M3 12h18"/>
+            </svg>
+            <span>Database</span>
+          </a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__section" id="recent-chats-section">
+        <h3 class="sidebar__section-title">RECENT CHATS</h3>
+        <ul class="recent-chats" id="recent-chats-list" role="list" aria-label="Recent chat conversations">
+        </ul>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Secondary navigation">
+        <ul class="nav-list">
+        </ul>
+      </nav>
+
+      <div class="sidebar__profile" id="sidebar-profile">
+        <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-label="User menu">
+          <span class="avatar avatar--sm" id="sidebar-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <div class="profile-info">
+            <span class="profile-name" id="sidebar-profile-name">Not signed in</span>
+            <span class="profile-email" id="sidebar-profile-email">Sign in to continue</span>
+          </div>
+          <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown" role="menu" aria-label="User account menu" hidden>
+          <a class="dropdown-item" href="#" role="menuitem" data-action="account">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>My Account</span>
+          </a>
+          <a class="dropdown-item" href="settings.html" role="menuitem">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1z"/>
+            </svg>
+            <span>Settings</span>
+          </a>
+          <a class="dropdown-item" href="help-support.html" role="menuitem">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <path d="M12 17h.01"/>
+            </svg>
+            <span>Help & Support</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item dropdown-item--danger" type="button" role="menuitem" data-action="logout">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <path d="M21 12H9"/>
+            </svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="header" role="banner">
+        <div class="header__left">
+          <h1 class="header__title">Dashboard</h1>
+        </div>
+        <div class="header__right">
+          <div class="connection-status" id="connection-status">
+            <span class="status-indicator status-indicator--disconnected" aria-hidden="true"></span>
+            <span class="status-text">Not connected</span>
+            <button class="status-link" type="button" data-nav="database">Connect database</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content" role="main">
+        <section class="page-header" aria-labelledby="page-heading">
+          <h2 id="page-heading" class="page-title">Choose a dashboard template</h2>
+          <p class="page-description">Pick a layout. QueryAgent fills it with your data once you continue.</p>
+        </section>
+
+        <div class="progress-indicator" role="navigation" aria-label="Dashboard creation steps">
+          <ol class="progress-steps">
+            <li class="progress-step progress-step--active" data-step="1">
+              <span class="progress-step__marker" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <span class="progress-step__label">Select Template</span>
+            </li>
+            <li class="progress-step" data-step="2">
+              <span class="progress-step__marker" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>
+              </span>
+              <span class="progress-step__label">Generate</span>
+            </li>
+            <li class="progress-step" data-step="3">
+              <span class="progress-step__marker" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              </span>
+              <span class="progress-step__label">View Dashboard</span>
+            </li>
+          </ol>
+        </div>
+
+        <section class="templates-section" aria-labelledby="templates-heading">
+          <div class="category-filters" role="tablist" aria-label="Template categories" id="category-filters">
+            <button class="category-btn category-btn--active" role="tab" aria-selected="true" data-category="all">All Templates</button>
+            <button class="category-btn" role="tab" aria-selected="false" data-category="sales">Sales</button>
+            <button class="category-btn" role="tab" aria-selected="false" data-category="finance">Finance</button>
+            <button class="category-btn" role="tab" aria-selected="false" data-category="customers">Customers</button>
+            <button class="category-btn" role="tab" aria-selected="false" data-category="marketing">Marketing</button>
+            <button class="category-btn" role="tab" aria-selected="false" data-category="operations">Operations</button>
+          </div>
+
+          <div class="templates-carousel" id="templates-carousel" role="region" aria-label="Dashboard templates">
+            <button class="carousel-btn carousel-btn--prev" id="carousel-prev" type="button" aria-label="Previous templates" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <div class="templates-track" id="templates-track" role="list">
+            </div>
+            <button class="carousel-btn carousel-btn--next" id="carousel-next" type="button" aria-label="Next templates" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section class="selected-summary" id="selected-summary" aria-labelledby="summary-heading">
+          <h3 id="summary-heading" class="visually-hidden">Selected Template Summary</h3>
+          <div class="summary-card">
+            <div class="summary-preview" id="summary-preview" aria-hidden="true"></div>
+            <div class="summary-info">
+              <span class="summary-label">SELECTED TEMPLATE</span>
+              <h3 class="summary-title" id="summary-title">Sales Analytics</h3>
+              <p class="summary-description" id="summary-description">Revenue, top products and regional sales performance.</p>
+              <p class="summary-notice">Nothing is generated until you continue.</p>
+            </div>
+            <div class="summary-actions">
+              <button class="btn-secondary" id="summary-cancel" type="button">Cancel</button>
+              <button class="btn-primary" id="summary-generate" type="button">Generate Dashboard</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+  </div>
+
+  <script src="../js/shared/toast.js" defer></script>
+  <script src="../js/shared/sidebar.js" defer></script>
+  <script src="../js/shared/header.js" defer></script>
+  <script src="../js/shared/navigation.js" defer></script>
+  <script src="../js/shared/theme.js" defer></script>
+  <script src="../js/pages/dashboard-templates.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "queryagent",
+  "version": "1.0.0",
+  "description": "QueryAgent FYP frontend (static HTML/CSS/JS)",
+  "scripts": {
+    "start": "python -m http.server 8080 --directory frontend",
+    "test": "node tests/smoke.cjs"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

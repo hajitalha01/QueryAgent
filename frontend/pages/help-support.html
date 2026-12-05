@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help & Support — QueryAgent</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="icon" sizes="any" href="../favicon.ico">
+  <meta name="description" content="Get help with QueryAgent. Ask our AI assistant or browse quick topics.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/base/reset.css">
+  <link rel="stylesheet" href="../css/base/variables.css">
+  <link rel="stylesheet" href="../css/base/typography.css">
+  <link rel="stylesheet" href="../css/components/sidebar.css">
+  <link rel="stylesheet" href="../css/components/header.css">
+  <link rel="stylesheet" href="../css/components/buttons.css">
+  <link rel="stylesheet" href="../css/components/cards.css">
+  <link rel="stylesheet" href="../css/pages/help-support.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="help-support-page">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M8 9h8"/>
+          </svg>
+        </span>
+        <span class="sidebar__brand-name">QueryAgent</span>
+      </div>
+
+      <button class="btn-primary sidebar__new-chat" id="new-chat-btn" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-item" href="dashboard-templates.html" data-nav="dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Dashboard</span>
+          </a></li>
+          <li><a class="nav-item" href="database.html" data-nav="database">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5"/>
+              <path d="M3 12h18"/>
+            </svg>
+            <span>Database</span>
+          </a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__section" id="recent-chats-section">
+        <h3 class="sidebar__section-title">RECENT CHATS</h3>
+        <ul class="recent-chats" id="recent-chats-list" role="list" aria-label="Recent chat conversations">
+        </ul>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Secondary navigation">
+        <ul class="nav-list">
+        </ul>
+      </nav>
+
+      <div class="sidebar__profile" id="sidebar-profile">
+        <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-label="User menu">
+          <span class="avatar avatar--sm" id="sidebar-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <div class="profile-info">
+            <span class="profile-name" id="sidebar-profile-name">Not signed in</span>
+            <span class="profile-email" id="sidebar-profile-email">Sign in to continue</span>
+          </div>
+          <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown" role="menu" aria-label="User account menu" hidden>
+          <a class="dropdown-item" href="#" role="menuitem" data-action="account">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>My Account</span>
+          </a>
+          <a class="dropdown-item" href="settings.html" role="menuitem">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1z"/>
+            </svg>
+            <span>Settings</span>
+          </a>
+          <a class="dropdown-item" href="help-support.html" role="menuitem">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <path d="M12 17h.01"/>
+            </svg>
+            <span>Help & Support</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item dropdown-item--danger" type="button" role="menuitem" data-action="logout">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <path d="M21 12H9"/>
+            </svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="header" role="banner">
+        <div class="header__left">
+          <h1 class="header__title">Help & Support</h1>
+        </div>
+        <div class="header__right">
+          <div class="connection-status" id="connection-status">
+            <span class="status-indicator status-indicator--disconnected" aria-hidden="true"></span>
+            <span class="status-text">Not connected</span>
+            <button class="status-link" type="button" data-nav="database">Connect database</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content help-main" role="main">
+        <section class="help-layout">
+          <section class="assistant-panel" aria-labelledby="assistant-heading">
+            <header class="assistant-header">
+              <div class="assistant-header__left">
+                <div class="assistant-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </div>
+                <div class="assistant-title-group">
+                  <h2 id="assistant-heading" class="assistant-title">AI Help Assistant</h2>
+                  <span class="assistant-status" id="assistant-status">
+                    <span class="status-dot status-dot--offline" aria-hidden="true"></span>
+                    Not connected
+                  </span>
+                </div>
+              </div>
+            </header>
+
+            <div class="assistant-conversation" id="assistant-conversation" role="log" aria-live="polite" aria-label="Assistant conversation">
+              <article class="message message--assistant" data-message-id="welcome">
+                <div class="message-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </div>
+                <div class="message-content">
+                  <div class="message-text">Hi! I'm your QueryAgent Help Assistant. Ask me anything about the app, by typing or by voice.</div>
+                </div>
+              </article>
+            </div>
+
+            <div class="suggestions-bar" id="suggestions-bar" role="list" aria-label="Suggested topics">
+              <button class="suggestion-chip" type="button" role="listitem" data-topic="connect-database">Connect a database</button>
+              <button class="suggestion-chip" type="button" role="listitem" data-topic="ask-questions">Ask business questions</button>
+              <button class="suggestion-chip" type="button" role="listitem" data-topic="create-dashboard">Create a dashboard</button>
+              <button class="suggestion-chip" type="button" role="listitem" data-topic="fix-error">Fix an error</button>
+            </div>
+
+            <form class="assistant-composer" id="assistant-composer">
+              <div class="assistant-composer__input-wrapper">
+                <textarea
+                  class="assistant-composer__input"
+                  id="assistant-input"
+                  placeholder="Ask me about QueryAgent..."
+                  rows="1"
+                  aria-label="Your question"
+                  spellcheck="false"></textarea>
+              </div>
+              <div class="assistant-composer__actions">
+                <button class="assistant-composer__btn assistant-composer__btn--chart" type="button" id="chart-action-btn" aria-label="Create a dashboard">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </button>
+                <button class="assistant-composer__btn assistant-composer__btn--mic" type="button" id="mic-btn" aria-label="Start voice input" aria-pressed="false">
+                  <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                  </svg>
+                  <svg class="mic-icon--active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                  </svg>
+                </button>
+                <button class="btn-primary assistant-composer__btn assistant-composer__btn--send" type="submit" id="send-btn" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 2L11 13"/>
+                    <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <p class="assistant-disclaimer">The assistant gives guidance on QueryAgent features. For account issues, contact support.</p>
+          </section>
+
+          <aside class="sidebar-panel" aria-labelledby="quick-topics-heading">
+            <section class="quick-topics" aria-labelledby="quick-topics-heading">
+              <h3 id="quick-topics-heading" class="sidebar-panel__title">Quick Topics</h3>
+              <nav class="topics-list" aria-label="Help topics">
+                <a class="topic-item" href="database.html" data-topic="connect-database">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                      <path d="M3 5v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5"/>
+                      <path d="M3 12h18"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Connect a database</span>
+                </a>
+                <a class="topic-item" href="chat.html" data-topic="ask-questions">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      <path d="M8 9h8"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Ask business questions</span>
+                </a>
+                <a class="topic-item" href="dashboard-templates.html" data-topic="create-dashboard">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7" rx="1"/>
+                      <rect x="14" y="3" width="7" height="7" rx="1"/>
+                      <rect x="3" y="14" width="7" height="7" rx="1"/>
+                      <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Create dashboards</span>
+                </a>
+                <a class="topic-item" href="dashboard-templates.html" data-topic="select-template">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="7" height="7" rx="1"/>
+                      <rect x="14" y="3" width="7" height="7" rx="1"/>
+                      <rect x="3" y="14" width="7" height="7" rx="1"/>
+                      <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Select a dashboard template</span>
+                </a>
+                <a class="topic-item" href="dashboard-templates.html" data-topic="dashboard-assistant">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Use the dashboard assistant</span>
+                </a>
+                <a class="topic-item" href="see-data.html" data-topic="view-data">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 7V4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5"/>
+                      <path d="M9 15h6"/>
+                      <path d="M12 12v6"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">View data (if permitted)</span>
+                </a>
+                <a class="topic-item" href="settings.html" data-topic="manage-settings">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="3"/>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Manage settings</span>
+                </a>
+                <a class="topic-item" href="help-support.html" data-topic="fix-errors">
+                  <div class="topic-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                  </div>
+                  <span class="topic-label">Fix common errors</span>
+                </a>
+              </nav>
+            </section>
+
+            <section class="support-card" aria-labelledby="support-heading">
+              <h3 id="support-heading" class="sidebar-panel__title">Contact Support</h3>
+              <p class="support-description">Need more help? Email our support team and we'll get back to you.</p>
+              <a class="btn-primary support-btn" href="mailto:support@queryagent.app" id="contact-support-btn">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <path d="M22 6l-10 7L2 6"/>
+                </svg>
+                <span>Contact Support</span>
+              </a>
+            </section>
+          </aside>
+        </section>
+
+        <section class="faq-section" aria-labelledby="faq-heading">
+          <h3 id="faq-heading" class="faq-title">Frequently Asked Questions</h3>
+          <p class="faq-subtitle">Find quick answers to common questions about QueryAgent.</p>
+          <div class="faq-list">
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>How do I connect my database?</span>
+                <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">Open the Database page, select your database type, and enter the host, port, user and password. Choose Connect to link your database, then you can query it from the Chat page.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>Can I ask questions in natural language?</span>
+                <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">Yes. Type a question in the Chat page or the Help Assistant and QueryAgent replies in plain language. A connected database and the backend are required to answer questions about your data.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>How can I generate a dashboard?</span>
+                <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">Go to Dashboard, pick a template, and select Generate. QueryAgent builds the dashboard and opens it on the dashboard page.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>Can I view my previous conversations?</span>
+                <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">Yes. Recent Chats in the sidebar lists your previous conversations. Click any entry to reopen it with its saved messages.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>Can I use voice input?</span>
+                <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">Yes. Use the microphone button in Chat or the Help Assistant. If your browser supports speech recognition, your speech is transcribed into the input and can be sent.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>What should I do if a query fails?</span>
+                <svg class="faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">Check the Database page to confirm you are connected and the credentials are correct, then retry. A failed answer also shows a Retry option in the chat.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+  </div>
+
+  <script src="../js/shared/toast.js" defer></script>
+  <script src="../js/shared/sidebar.js" defer></script>
+  <script src="../js/shared/header.js" defer></script>
+  <script src="../js/shared/navigation.js" defer></script>
+  <script src="../js/shared/theme.js" defer></script>
+  <script src="../js/pages/help-support.js" defer></script>
+</body>
+</html>

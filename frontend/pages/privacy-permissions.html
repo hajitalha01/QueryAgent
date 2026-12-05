@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Privacy & Permissions — QueryAgent</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="icon" sizes="any" href="../favicon.ico">
+  <meta name="description" content="Control data privacy and user permissions in QueryAgent.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/base/reset.css">
+  <link rel="stylesheet" href="../css/base/variables.css">
+  <link rel="stylesheet" href="../css/base/typography.css">
+  <link rel="stylesheet" href="../css/components/sidebar.css">
+  <link rel="stylesheet" href="../css/components/header.css">
+  <link rel="stylesheet" href="../css/components/buttons.css">
+  <link rel="stylesheet" href="../css/components/cards.css">
+  <link rel="stylesheet" href="../css/components/forms.css">
+  <link rel="stylesheet" href="../css/pages/privacy-permissions.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M8 9h8"/>
+          </svg>
+        </span>
+        <span class="sidebar__brand-name">QueryAgent</span>
+      </div>
+
+      <button class="btn-primary sidebar__new-chat" id="new-chat-btn" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-item" href="dashboard-templates.html" data-nav="dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Dashboard</span>
+          </a></li>
+          <li><a class="nav-item" href="database.html" data-nav="database">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5"/>
+              <path d="M3 12h18"/>
+            </svg>
+            <span>Database</span>
+          </a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__section" id="recent-chats-section">
+        <h3 class="sidebar__section-title">RECENT CHATS</h3>
+        <ul class="recent-chats" id="recent-chats-list" role="list" aria-label="Recent chat conversations">
+        </ul>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Secondary navigation">
+        <ul class="nav-list">
+        </ul>
+      </nav>
+
+      <div class="sidebar__profile" id="sidebar-profile">
+        <button class="profile-trigger" id="profile-trigger" type="button" aria-expanded="false" aria-haspopup="true" aria-label="User menu">
+          <span class="avatar avatar--sm" id="sidebar-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <div class="profile-info">
+            <span class="profile-name" id="sidebar-profile-name">Not signed in</span>
+            <span class="profile-email" id="sidebar-profile-email">Sign in to continue</span>
+          </div>
+          <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="profile-dropdown" id="profile-dropdown" role="menu" aria-label="User account menu" hidden>
+          <a class="dropdown-item" href="#" role="menuitem" data-action="account">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>My Account</span>
+          </a>
+          <a class="dropdown-item" href="settings.html" role="menuitem">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1z"/>
+            </svg>
+            <span>Settings</span>
+          </a>
+          <a class="dropdown-item" href="help-support.html" role="menuitem">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <path d="M12 17h.01"/>
+            </svg>
+            <span>Help & Support</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item dropdown-item--danger" type="button" role="menuitem" data-action="logout">
+            <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <path d="M21 12H9"/>
+            </svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="header" role="banner">
+        <div class="header__left">
+          <h1 class="header__title">Privacy & Permissions</h1>
+        </div>
+        <div class="header__right">
+          <div class="connection-status" id="connection-status">
+            <span class="status-indicator status-indicator--disconnected" aria-hidden="true"></span>
+            <span class="status-text">Not connected</span>
+            <button class="status-link" type="button" data-nav="database">Connect database</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content privacy-main" role="main">
+        <section class="page-header" aria-labelledby="page-heading">
+          <h2 id="page-heading" class="page-title">Data Privacy & Permissions</h2>
+          <p class="page-description">Control what data users can see and download. Only administrators can change these settings.</p>
+          <div class="page-header__actions">
+            <span class="role-badge" id="role-badge" hidden>Administrator</span>
+            <button class="btn-secondary" id="cancel-btn" type="button">Cancel</button>
+            <button class="btn-primary" id="save-changes-btn" type="button">Save Changes</button>
+          </div>
+        </section>
+
+        <div class="privacy-grid">
+          <section class="privacy-card" aria-labelledby="raw-data-heading">
+            <header class="privacy-card__header">
+              <div class="privacy-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </div>
+              <div class="privacy-card__title-group">
+                <h3 id="raw-data-heading" class="privacy-card__title">Raw Data Visibility</h3>
+                <p class="privacy-card__subtitle">Control whether users can view raw records behind answers.</p>
+              </div>
+            </header>
+            <div class="privacy-card__content">
+              <div class="permission-options" role="radiogroup" aria-label="Raw data visibility" id="raw-data-options">
+                <button class="permission-option permission-option--active" role="radio" aria-checked="true" data-value="allow" tabindex="0">
+                  <div class="permission-option__main">
+                    <span class="permission-option__name">Allow Raw Data Viewing</span>
+                    <span class="permission-option__description">Users can open the records behind an answer.</span>
+                  </div>
+                  <svg class="permission-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>
+                <button class="permission-option" role="radio" aria-checked="false" data-value="disable" tabindex="0">
+                  <div class="permission-option__main">
+                    <span class="permission-option__name">Disable Raw Data Viewing</span>
+                    <span class="permission-option__description">Users still get AI answers and dashboards, but no records.</span>
+                  </div>
+                  <svg class="permission-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="privacy-card" aria-labelledby="see-data-heading">
+            <header class="privacy-card__header">
+              <div class="privacy-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7V4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5"/>
+                  <path d="M9 15h6"/>
+                  <path d="M12 12v6"/>
+                </svg>
+              </div>
+              <div class="privacy-card__title-group">
+                <h3 id="see-data-heading" class="privacy-card__title">See Data Permission</h3>
+                <p class="privacy-card__subtitle">Enable detailed data exploration for authorized users.</p>
+              </div>
+            </header>
+            <div class="privacy-card__content">
+              <div class="see-data-control">
+                <label class="toggle toggle--lg" for="see-data-toggle">
+                  <input type="checkbox" id="see-data-toggle" name="see-data-toggle" disabled>
+                  <span class="toggle__slider" aria-hidden="true"></span>
+                </label>
+                <div class="see-data-info">
+                  <p class="see-data-description">Users see only records and columns they are allowed to access.</p>
+                  <p class="see-data-notice">Requires Raw Data Viewing to be allowed.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="privacy-card" aria-labelledby="download-heading">
+            <header class="privacy-card__header">
+              <div class="privacy-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </div>
+              <div class="privacy-card__title-group">
+                <h3 id="download-heading" class="privacy-card__title">Download Data Permission</h3>
+                <p class="privacy-card__subtitle">Control whether users can download permitted records.</p>
+              </div>
+            </header>
+            <div class="privacy-card__content">
+              <div class="permission-options" role="radiogroup" aria-label="Download data permission" id="download-options">
+                <button class="permission-option permission-option--active" role="radio" aria-checked="true" data-value="allow" tabindex="0">
+                  <div class="permission-option__main">
+                    <span class="permission-option__name">Allow Data Download</span>
+                    <span class="permission-option__description">Authorized users can download permitted records as CSV.</span>
+                  </div>
+                  <svg class="permission-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>
+                <button class="permission-option" role="radio" aria-checked="false" data-value="disable" tabindex="0">
+                  <div class="permission-option__main">
+                    <span class="permission-option__name">Disable Data Download</span>
+                    <span class="permission-option__description">The download option is hidden for everyone.</span>
+                  </div>
+                  <svg class="permission-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="privacy-card" aria-labelledby="column-heading">
+            <header class="privacy-card__header">
+              <div class="privacy-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <line x1="10" y1="9" x2="8" y2="9"/>
+                </svg>
+              </div>
+              <div class="privacy-card__title-group">
+                <h3 id="column-heading" class="privacy-card__title">Column-Level Access</h3>
+                <p class="privacy-card__subtitle">Configure visibility for sensitive columns across tables.</p>
+              </div>
+            </header>
+            <div class="privacy-card__content">
+              <div class="table-wrapper" id="column-table-wrapper">
+                <table class="data-table" id="column-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Table Name</th>
+                      <th scope="col">Column</th>
+                      <th scope="col">Visibility</th>
+                    </tr>
+                  </thead>
+                  <tbody id="column-tbody">
+                  </tbody>
+                </table>
+              </div>
+              <p class="empty-state" id="column-empty">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <line x1="10" y1="9" x2="8" y2="9"/>
+                </svg>
+                Column permissions will appear here when backend data is available.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <section class="privacy-card privacy-card--fullwidth" aria-labelledby="server-heading">
+          <header class="privacy-card__header">
+            <div class="privacy-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                <path d="M12 22V12"/>
+              </svg>
+            </div>
+            <div class="privacy-card__title-group">
+              <h3 id="server-heading" class="privacy-card__title">Enforced on the Server</h3>
+              <p class="privacy-card__subtitle">Security is not just a UI setting — it is enforced at the API layer.</p>
+            </div>
+          </header>
+          <div class="privacy-card__content">
+            <div class="server-enforcement">
+              <div class="server-item">
+                <div class="server-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                </div>
+                <div class="server-item__text">
+                  <strong>Every request is checked on the server</strong>
+                  <p>Not just hidden in the interface. The API validates permissions for each query.</p>
+                </div>
+              </div>
+              <div class="server-item">
+                <div class="server-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </div>
+                <div class="server-item__text">
+                  <strong>Direct API calls are rejected</strong>
+                  <p>Requests that skip the app and call the API directly are rejected without the right access.</p>
+                </div>
+              </div>
+              <div class="server-item">
+                <div class="server-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </div>
+                <div class="server-item__text">
+                  <strong>Company rules apply first</strong>
+                  <p>Then each user's own access level. Layered permissions ensure proper isolation.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="privacy-card privacy-card--fullwidth" aria-labelledby="access-levels-heading">
+          <header class="privacy-card__header">
+            <div class="privacy-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div class="privacy-card__title-group">
+              <h3 id="access-levels-heading" class="privacy-card__title">User Access Levels</h3>
+              <p class="privacy-card__subtitle">Role-based permissions applied across all features.</p>
+            </div>
+          </header>
+          <div class="privacy-card__content">
+            <div class="table-wrapper" id="access-table-wrapper">
+              <table class="data-table" id="access-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Role</th>
+                    <th scope="col">Raw Data</th>
+                    <th scope="col">See Data</th>
+                    <th scope="col">Download</th>
+                  </tr>
+                </thead>
+                <tbody id="access-tbody">
+                </tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="access-empty">
+              <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              User access levels will appear here when backend role configuration is available.
+            </p>
+            <p class="access-note">Viewers still get AI answers and dashboards, without direct access to records.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+  </div>
+
+  <script src="../js/shared/toast.js" defer></script>
+  <script src="../js/shared/sidebar.js" defer></script>
+  <script src="../js/shared/header.js" defer></script>
+  <script src="../js/shared/navigation.js" defer></script>
+  <script src="../js/shared/theme.js" defer></script>
+  <script src="../js/pages/privacy-permissions.js" defer></script>
+</body>
+</html>

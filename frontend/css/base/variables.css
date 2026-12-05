@@ -1,0 +1,156 @@
+:root {
+  /* Brand */
+  --qa-primary: #1E3A8A;
+  --qa-primary-hover: #172E6E;
+  --qa-primary-active: #12265A;
+  --qa-teal: #0D9488;
+
+  /* Surfaces */
+  --qa-white: #FFFFFF;
+  --qa-page: #F8FAFC;
+  --qa-navy: #111827;
+  --qa-navy-soft: #1A2233;
+
+  /* Text */
+  --qa-text: #1E293B;
+  --qa-text-strong: #111827;
+  --qa-text-muted: #64748B;
+  --qa-text-inverse: #FFFFFF;
+  --qa-text-inverse-muted: #CBD5E1;
+
+  /* Lines */
+  --qa-border: #E2E8F0;
+  --qa-border-strong: #CBD5E1;
+  --qa-border-navy: #374151;
+
+  /* Feedback */
+  --qa-success: #16A34A;
+  --qa-success-soft: #ECFDF3;
+  --qa-danger: #DC2626;
+  --qa-danger-soft: #FDECEC;
+
+  /* Shape */
+  --qa-radius-sm: 6px;
+  --qa-radius: 8px;
+  --qa-radius-lg: 12px;
+  --qa-radius-xl: 16px;
+  --qa-radius-pill: 999px;
+
+  /* Elevation */
+  --qa-shadow-card: 0 1px 2px rgba(17, 24, 39, .04), 0 12px 32px rgba(17, 24, 39, .06);
+  --qa-shadow-focus: 0 0 0 3px rgba(30, 58, 138, .18);
+
+  /* Type family */
+  --qa-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Type scale (the only font sizes used in the app; 10% smaller than v1) */
+  --fs-xs: 11px;    /* captions, badges, meta, table headers */
+  --fs-base: 12.6px;  /* body, labels, inputs, buttons, navigation, table cells */
+  --fs-md: 14.4px;    /* section headings, card titles */
+  --fs-lg: 16.2px;    /* sub-page headings */
+  --fs-xl: 18px;    /* page titles */
+  --fs-2xl: 21.6px;   /* hero headings, big numbers */
+  --fs-3xl: 27px;   /* auth page hero */
+
+  /* Line heights */
+  --lh-tight: 1.25;
+  --lh-snug: 1.4;
+  --lh-body: 1.55;
+
+  /* Control sizing */
+  --control-h: 36px;
+  --control-h-sm: 30px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+
+  /* Sidebar (light) */
+  --sb-bg: #F6F7F9;
+  --sb-border: #E5E7EB;
+  --sb-text: #475569;
+  --sb-text-strong: #111827;
+  --sb-muted: #94A3B8;
+  --sb-hover: #E9ECF1;
+  --sb-active: #E2E8F0;
+  --sb-icon: #64748B;
+  --sb-icon-active: var(--qa-primary);
+
+  /* Motion */
+  --qa-ease: cubic-bezier(.4, 0, .2, 1);
+  --qa-fast: 140ms;
+
+  /* Layout sizing (Phase 1) */
+  --sidebar-w: 260px;
+  --header-h: 56px;
+
+  /* Content padding (Phase 2) */
+  --content-pad-y: 24px;
+  --content-pad-x: 32px;
+}
+
+/* System theme (light OS): blue sidebar */
+:root[data-theme-mode="system"][data-theme="light"] {
+  --sb-bg: #0F2557;
+  --sb-border: rgba(255, 255, 255, .14);
+  --sb-text: #DBEAFE;
+  --sb-text-strong: #FFFFFF;
+  --sb-muted: #93C5FD;
+  --sb-hover: rgba(255, 255, 255, .10);
+  --sb-active: rgba(255, 255, 255, .18);
+  --sb-icon: #BFDBFE;
+  --sb-icon-active: #FFFFFF;
+  --sb-accent-bg: #1E3A8A;
+  --sb-accent-text: #FFFFFF;
+}
+
+[data-theme="dark"] {
+  /* Brand colour on dark surfaces: lighter navy so text/links stay readable */
+  --qa-primary: #3D5FC4;
+  --qa-primary-hover: #5072D6;
+  --qa-primary-active: #2F4DA8;
+
+  /* Sidebar (dark) */
+  --sb-bg: #111827;
+  --sb-border: #1F2937;
+  --sb-text: #A8B3C4;
+  --sb-text-strong: #F8FAFC;
+  --sb-muted: #64748B;
+  --sb-hover: #1C2536;
+  --sb-active: #243044;
+  --sb-icon: #8391A7;
+  --sb-icon-active: #60A5FA;
+
+  /* Surfaces */
+  --qa-white: #1E293B;
+  --qa-page: #0F172A;
+  --qa-navy: #F8FAFC;
+  --qa-navy-soft: #E2E8F0;
+
+  /* Text */
+  --qa-text: #F1F5F9;
+  --qa-text-strong: #FFFFFF;
+  --qa-text-muted: #94A3B8;
+  --qa-text-inverse: #0F172A;
+  --qa-text-inverse-muted: #64748B;
+
+  /* Lines */
+  --qa-border: #334155;
+  --qa-border-strong: #475569;
+  --qa-border-navy: #E2E8F0;
+
+  /* Feedback */
+  --qa-success-soft: #064E3B;
+  --qa-danger-soft: #7F1D1D;
+
+  /* Elevation */
+  --qa-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --qa-shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Typography — single source of truth for text styles.
+   Scale (see variables.css): 12 / 14 / 16 / 18 / 20 / 24 / 30px
+   Weights: 400 body, 500 labels/navigation, 600 headings/buttons
+   ========================================================================== */
+
+body {
+  font-family: var(--qa-font);
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  color: var(--qa-text);
+  background-color: var(--qa-page);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--qa-text-strong);
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
+h2 { font-size: var(--fs-md); line-height: var(--lh-snug); }
+h3 { font-size: var(--fs-base); line-height: var(--lh-snug); }
+h4 { font-size: var(--fs-base); line-height: var(--lh-snug); }
+
+p {
+  line-height: var(--lh-body);
+}
+
+a {
+  color: var(--qa-primary);
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+small {
+  font-size: var(--fs-xs);
+}
+
+label {
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+::placeholder {
+  color: var(--qa-text-muted);
+  opacity: 1;
+}
+
+/* Utility text styles */
+
+.page-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--qa-text-strong);
+}
+
+.section-title {
+  font-size: var(--fs-md);
+  line-height: var(--lh-snug);
+  font-weight: 600;
+  color: var(--qa-text-strong);
+}
+
+.text-muted {
+  color: var(--qa-text-muted);
+}
+
+.text-caption {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--qa-text-muted);
+}

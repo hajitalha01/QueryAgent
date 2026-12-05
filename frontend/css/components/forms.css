@@ -1,0 +1,169 @@
+/* ==========================================================
+ Shared form styles (fields, selects, toggles)
+ Used by: settings.html, privacy-permissions.html
+ ========================================================== */
+
+.field__label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--qa-text-strong);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field__icon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--qa-teal);
+  pointer-events: none;
+}
+
+.field__input {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-radius);
+  background-color: var(--qa-white);
+  color: var(--qa-text-strong);
+  font-size: var(--fs-base);
+  transition: border-color var(--qa-fast) var(--qa-ease),
+              box-shadow var(--qa-fast) var(--qa-ease);
+}
+
+.field__input--password {
+  padding-right: 46px;
+}
+
+.field__input:hover {
+  border-color: var(--qa-border-strong);
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--qa-primary);
+  box-shadow: var(--qa-shadow-focus);
+}
+
+.field__toggle {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--qa-radius-sm);
+  color: var(--qa-text-muted);
+  transition: color var(--qa-fast) var(--qa-ease),
+              background-color var(--qa-fast) var(--qa-ease);
+}
+
+.field__toggle:hover {
+  color: var(--qa-text-strong);
+  background-color: var(--qa-page);
+}
+
+.field__toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.field__toggle .icon-eye-off,
+.field__toggle[aria-pressed="true"] .icon-eye {
+  display: none;
+}
+
+.field__toggle[aria-pressed="true"] .icon-eye-off {
+  display: block;
+}
+
+.field__error {
+  display: none;
+  margin-top: 6px;
+  color: var(--qa-danger);
+  font-size: var(--fs-xs);
+}
+
+.field.is-invalid .field__input {
+  border-color: var(--qa-danger);
+}
+
+.field.is-invalid .field__input:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, .14);
+}
+
+.field.is-invalid .field__error {
+  display: block;
+}
+
+/* Select variant (no leading icon, custom arrow) */
+
+.field__input--select {
+  appearance: none;
+  padding-left: 14px;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* ---------- Toggle ---------- */
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle__slider {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 43px;
+  height: 25px;
+  border-radius: var(--qa-radius-pill);
+  background-color: var(--qa-border);
+  transition: background-color var(--qa-fast) var(--qa-ease);
+}
+
+.toggle__slider::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--qa-white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform var(--qa-fast) var(--qa-ease);
+  margin-left: 4px;
+}
+
+.toggle input:checked + .toggle__slider {
+  background-color: var(--qa-primary);
+}
+
+.toggle input:checked + .toggle__slider::before {
+  transform: translateX(18px);
+}
+
+.toggle input:focus-visible + .toggle__slider {
+  outline: none;
+  box-shadow: var(--qa-shadow-focus);
+}
