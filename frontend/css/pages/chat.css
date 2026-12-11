@@ -712,13 +712,13 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #1E3A8A;
+  background-color: var(--qa-primary);
   color: #FFFFFF;
   opacity: 1;
 }
 
 .composer__btn--send:hover:not(:disabled) {
-  background-color: #172E6E;
+  background-color: var(--qa-primary-hover);
 }
 
 /* disabled = lighter blue background, but the arrow stays fully white

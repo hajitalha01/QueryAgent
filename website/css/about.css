@@ -1,0 +1,10 @@
+.about__mission{align-items:center;gap:56px}
+.member{text-align:center}
+.avatar{width:88px;height:88px;border-radius:50%;background:#DBEAFE;color:var(--blue);font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tags span{border:1px solid var(--border);background:var(--page);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:600;color:var(--navy)}
+
+.avatar{transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s,color .3s,box-shadow .3s}
+.member:hover .avatar{background:var(--blue);color:#fff;transform:scale(1.1);box-shadow:0 0 0 8px rgba(37,99,235,.15)}
+.tags span{transition:transform .2s,border-color .2s,color .2s,box-shadow .2s}
+.tags span:hover{transform:translateY(-3px);border-color:var(--blue);color:var(--blue);box-shadow:0 8px 16px rgba(37,99,235,.12)}

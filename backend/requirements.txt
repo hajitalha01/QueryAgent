@@ -1,0 +1,24 @@
+
+# Backend Framework
+fastapi[standard]
+
+# Database and ORM
+sqlalchemy
+psycopg[binary]
+alembic
+
+# Encryption of customer database passwords (Fernet)
+cryptography
+
+# Configuration and Environment
+pydantic-settings
+python-dotenv
+
+# Authentication and Password Security
+pwdlib[argon2]
+PyJWT
+email-validator
+
+# Testing
+pytest
+httpx

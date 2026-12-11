@@ -1,0 +1,60 @@
+/* Company selector on the Database page */
+
+.company-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 20px;
+  padding: 16px 18px;
+  background-color: var(--qa-white);
+  border: 1px solid var(--qa-border);
+  border-radius: 14px;
+}
+
+.company-bar__select {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+.company-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.company-bar__actions .btn-secondary {
+  height: 36px;
+  padding: 0 14px;
+  font-size: var(--fs-xs);
+}
+
+.company-bar__hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--qa-text-muted);
+}
+
+.field__hint {
+  display: block;
+  font-weight: 400;
+  color: var(--qa-text-muted);
+}
+
+.modal__container--small { max-width: 420px; }
+
+.company-bar.is-empty .company-bar__hint { color: var(--qa-primary); font-weight: 500; }
+
+#connect-db-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.connected-actions { flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  .company-bar__actions { width: 100%; }
+  .company-bar__actions .btn-secondary { flex: 1; }
+}
+
+#company-select { padding-left: 14px; }

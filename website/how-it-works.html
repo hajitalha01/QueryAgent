@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How It Works | QueryAgent</title>
+  <meta name="description" content="See how QueryAgent turns a plain-language question into an answer.">
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/how-it-works.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a>
+      <nav class="nav__links" aria-label="Main"><a href="index.html">Home</a><a href="features.html">Features</a><a href="how-it-works.html" class="is-active">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></nav>
+      <div class="nav__actions">
+        <a href="../frontend/pages/login.html" class="btn btn--outline">Login</a>
+        <a href="../frontend/pages/signup.html" class="btn btn--primary">Get Started</a>
+      </div>
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="page-head"><div class="container"><h1>From question to answer</h1><p class="lead">QueryAgent is a single agent that understands your question, checks your database structure and returns the answer.</p></div></section>
+    <section class="section"><div class="container container--narrow">
+      <ol class="tl">
+        <li class="tl__item"><span class="tl__n">1</span><div><h3>Connect your database</h3><p>Enter your PostgreSQL details. QueryAgent learns how your tables are organised.</p></div></li>
+        <li class="tl__item"><span class="tl__n">2</span><div><h3>Ask a question</h3><p>Type your question in the chat in plain language.</p></div></li>
+        <li class="tl__item"><span class="tl__n">3</span><div><h3>The agent finds the answer</h3><p>QueryAgent matches your question to the right data in your database.</p></div></li>
+        <li class="tl__item"><span class="tl__n">4</span><div><h3>Get your answer</h3><p>Read the answer, open See Data to check it, or build a dashboard.</p></div></li>
+      </ol>
+    </div></section>
+    <section class="section section--white"><div class="container container--narrow">
+      <div class="section-head"><h2>How the system is organised</h2></div>
+      <div class="layer layer--blue"><b>Interface</b><span>Chat, dashboards, settings</span></div>
+      <div class="layer"><b>QueryAgent</b><span>Single agent with 6 modules</span></div>
+      <div class="layer layer--teal"><b>Language and search models</b><span>Qwen2.5-Coder 7B, MiniLM-L6-v2</span></div>
+      <div class="grid grid--2"><div class="layer layer--navy"><b>Customer PostgreSQL</b><span>Your data</span></div><div class="layer layer--navy"><b>QueryAgent PostgreSQL</b><span>Internal data</span></div></div>
+    </div></section>
+    <section class="section"><div class="container container--narrow">
+      <div class="section-head"><h2>Frequently asked questions</h2></div>
+      <div class="faq"><button class="faq__q" aria-expanded="false"><span>Is my data copied into QueryAgent?</span><i>+</i></button><div class="faq__a"><p>Your data stays in your own PostgreSQL database. QueryAgent keeps its own internal data in a separate database.</p></div></div>
+      <div class="faq"><button class="faq__q" aria-expanded="false"><span>Which databases are supported?</span><i>+</i></button><div class="faq__a"><p>QueryAgent works with PostgreSQL.</p></div></div>
+      <div class="faq"><button class="faq__q" aria-expanded="false"><span>Can everyone see the raw data?</span><i>+</i></button><div class="faq__a"><p>No. An admin decides who can view raw data, see data tables and download data. These rules are enforced on the server.</p></div></div>
+      <div class="faq"><button class="faq__q" aria-expanded="false"><span>How do I get a dashboard?</span><i>+</i></button><div class="faq__a"><p>Choose one of the 8 templates and QueryAgent builds it for you.</p></div></div>
+      <div class="faq"><button class="faq__q" aria-expanded="false"><span>What if I need help?</span><i>+</i></button><div class="faq__a"><p>Open Help &amp; Support and ask the AI Help Assistant by text or voice.</p></div></div>
+    </div></section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div><a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a><p>Ask your database questions in plain language and get clear answers.</p></div>
+        <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="features.html">Features</a></li><li><a href="how-it-works.html">How It Works</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="../frontend/pages/login.html">Login</a></li></ul></div>
+        <div><h4>Contact</h4><ul><li>queryagent.fyp@gmail.com</li><li>Sir Syed CASE Institute of Technology</li></ul></div>
+      </div>
+      <div class="footer__bottom">© <span id="year">2026</span> QueryAgent. Final Year Project, Department of Computer Science.</div>
+    </div>
+  </footer>
+  <script src="js/common.js"></script>
+  <script src="js/how-it-works.js"></script>
+</body>
+</html>

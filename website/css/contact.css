@@ -1,0 +1,20 @@
+.contact{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start}
+.form{padding:36px}.form h2{font-size:26px;margin-bottom:24px}
+.form__row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{margin-bottom:18px}.field label{display:block;font-weight:600;font-size:14px;margin-bottom:7px;color:var(--navy)}
+.field input,.field textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;font:inherit;font-size:15px;color:var(--text);background:#fff;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.field.has-error input,.field.has-error textarea{border-color:#DC2626}
+.err{display:none;color:#DC2626;font-size:13px;margin-top:5px}.field.has-error .err{display:block}
+.form__ok{margin-top:16px;color:#0F766E;font-weight:600}
+.info{padding:32px}.info h3{margin-bottom:22px}
+.info__row{display:flex;gap:14px;margin-bottom:20px}.info__row .icon{margin:0;flex:none}.info__row p{margin-top:2px}
+@media(max-width:900px){.contact{grid-template-columns:1fr}.form__row{grid-template-columns:1fr}}
+
+.field input,.field textarea{transition:border-color .2s,box-shadow .2s,transform .2s}
+.field input:focus,.field textarea:focus{transform:translateY(-1px)}
+.field label{transition:color .2s}.field:focus-within label{color:var(--blue)}
+.form__ok{animation:fadeUp .5s ease both}
+.info__row{transition:transform .25s}.info__row:hover{transform:translateX(6px)}
+.field.has-error input,.field.has-error textarea{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}

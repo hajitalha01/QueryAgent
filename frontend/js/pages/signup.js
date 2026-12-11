@@ -40,6 +40,7 @@
       validate: function (value) {
         if (!value.trim()) return 'Please choose a username.';
         if (value.trim().length < 3) return 'Username must be at least 3 characters.';
+        if (value.trim().length > 30) return 'Username must be at most 30 characters.';
         if (!/^[a-zA-Z0-9_]+$/.test(value.trim())) return 'Username can only contain letters, numbers, and underscores.';
         return '';
       }
@@ -134,22 +135,55 @@
   setupPasswordToggle(passwordToggle, passwordInput);
   setupPasswordToggle(confirmPasswordToggle, confirmPasswordInput);
 
+  const submitButton = form.querySelector('button[type="submit"]');
+  const submitLabel = submitButton.textContent;
+
+  function setLoading(isLoading) {
+    submitButton.disabled = isLoading;
+    submitButton.textContent = isLoading ? 'Creating account...' : submitLabel;
+  }
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
 
     if (!validateForm()) return;
 
-    const registrationData = {
-      fullname: fullnameInput.value.trim(),
+    setLoading(true);
+
+    window.QA.api.post('/auth/signup', {
+      full_name: fullnameInput.value.trim(),
       email: emailInput.value.trim(),
-      username: usernameInput.value.trim(),
+      username: usernameInput.value.trim().toLowerCase(),
       password: passwordInput.value
-    };
+    }, { skipAuthRedirect: true }).then(function () {
+      window.location.replace('login.html?reason=registered');
+    }).catch(function (error) {
+      setLoading(false);
 
-    void registrationData;
+      // Map server messages back onto the matching form fields
+      const serverFields = {
+        full_name: fields.fullname,
+        email: fields.email,
+        username: fields.username,
+        password: fields.password
+      };
+      let shown = false;
 
-    if (window.QA && window.QA.toast) {
-      window.QA.toast('Sign up is not available yet. The backend is not connected.', 'info');
-    }
+      Object.keys(error.fields || {}).forEach(function (name) {
+        if (serverFields[name]) {
+          setFieldState(serverFields[name], error.fields[name]);
+          shown = true;
+        }
+      });
+
+      if (!shown && error.status === 409) {
+        const target = /username/i.test(error.message) ? fields.username : fields.email;
+        setFieldState(target, error.message);
+        target.input.focus();
+        shown = true;
+      }
+
+      if (!shown && window.QA.toast) window.QA.toast(error.message, 'error');
+    });
   });
 })();

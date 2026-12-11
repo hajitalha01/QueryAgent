@@ -82,7 +82,7 @@ body.help-support-page {
   width: 36px;
   height: 36px;
   border-radius: var(--qa-radius);
-  background-color: rgba(30, 58, 138, .1);
+  background-color: rgba(37, 99, 235, .1);
   color: var(--qa-primary);
 }
 
@@ -190,7 +190,7 @@ body.help-support-page {
 }
 
 .assistant-panel .message--assistant .message-avatar {
-  background-color: rgba(30, 58, 138, .1);
+  background-color: rgba(37, 99, 235, .1);
   border-color: transparent;
   color: var(--qa-primary);
 }
@@ -291,7 +291,7 @@ body.help-support-page {
 
 .suggestion-chip:hover {
   border-color: var(--qa-primary);
-  background-color: rgba(30, 58, 138, .06);
+  background-color: rgba(37, 99, 235, .06);
   color: var(--qa-primary);
 }
 
@@ -511,7 +511,7 @@ body.help-support-page {
 }
 
 .topic-item:hover .topic-icon {
-  background-color: rgba(30, 58, 138, .1);
+  background-color: rgba(37, 99, 235, .1);
   color: var(--qa-primary);
 }
 

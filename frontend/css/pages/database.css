@@ -322,14 +322,140 @@
 
 .database-tables-section,
 .schema-info-section,
+.relationships-section,
 .connection-details-section {
   margin-bottom: 24px;
 }
 
 .database-tables-section:last-of-type,
 .schema-info-section:last-of-type,
+.relationships-section:last-of-type,
 .connection-details-section:last-of-type {
   margin-bottom: 18px;
+}
+
+/* ---------- Schema Explorer ---------- */
+
+.schema-explorer {
+  margin-bottom: 24px;
+}
+
+.schema-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.schema-toolbar__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.schema-toolbar__title {
+  margin-bottom: 8px;
+}
+
+.schema-toolbar__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding-top: 1px;
+}
+
+.schema-toolbar__actions .btn-primary,
+.schema-toolbar__actions .btn-secondary {
+  height: 34px;
+  padding: 0 14px;
+  font-size: var(--fs-xs);
+}
+
+.schema-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.schema-meta__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.schema-meta__label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--qa-text-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+
+.schema-meta__value {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--qa-text-strong);
+  word-break: break-word;
+}
+
+.schema-meta__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--qa-radius-pill);
+  background-color: rgba(217, 119, 6, .12);
+  color: #B45309;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.schema-meta__badge[hidden] {
+  display: none;
+}
+
+.schema-status {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--qa-border);
+  border-left: 4px solid var(--qa-primary);
+  border-radius: var(--qa-radius);
+  background-color: var(--qa-page);
+  color: var(--qa-text);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+
+.schema-status--loading {
+  border-left-color: var(--qa-primary);
+  background-color: rgba(37, 99, 235, .06);
+}
+
+.schema-status--success {
+  border-left-color: var(--qa-success);
+  background-color: var(--qa-success-soft);
+  color: var(--qa-text-strong);
+}
+
+.schema-status--warning {
+  border-left-color: #D97706;
+  background-color: rgba(217, 119, 6, .08);
+  color: var(--qa-text-strong);
+}
+
+.schema-status--error {
+  border-left-color: var(--qa-danger);
+  background-color: var(--qa-danger-soft);
+  color: var(--qa-text-strong);
+}
+
+.schema-status--info {
+  border-left-color: var(--qa-teal);
+  background-color: rgba(13, 148, 136, .07);
+  color: var(--qa-text);
 }
 
 /* ---------- Table Wrapper ---------- */
@@ -411,7 +537,7 @@
 }
 
 .badge--pk {
-  background-color: rgba(30, 58, 138, 0.12);
+  background-color: rgba(37, 99, 235, 0.12);
   color: var(--qa-primary);
 }
 
@@ -443,6 +569,10 @@
   border: 1px dashed var(--qa-border);
   border-radius: var(--qa-radius-lg);
   background-color: var(--qa-page);
+}
+
+.empty-state[hidden] {
+  display: none;
 }
 
 /* ---------- Connection Details ---------- */
@@ -668,6 +798,25 @@
 
   .section-title {
     font-size: var(--fs-base);
+  }
+
+  .schema-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .schema-toolbar__actions {
+    width: 100%;
+  }
+
+  .schema-toolbar__actions .btn-primary,
+  .schema-toolbar__actions .btn-secondary {
+    flex: 1;
+  }
+
+  .schema-meta {
+    gap: 4px 12px;
   }
 
   .data-table th,
@@ -1325,17 +1474,17 @@
 }
 
 .btn-teal:hover {
-  background-color: rgba(30, 58, 138, 0.08);
+  background-color: rgba(37, 99, 235, 0.08);
   box-shadow: inset 0 0 0 1px var(--qa-primary);
 }
 
 .btn-teal:active {
-  background-color: rgba(30, 58, 138, 0.12);
+  background-color: rgba(37, 99, 235, 0.12);
 }
 
 .btn-teal:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 1px var(--qa-primary), 0 0 0 3px rgba(30, 58, 138, 0.22);
+  box-shadow: inset 0 0 0 1px var(--qa-primary), 0 0 0 3px rgba(37, 99, 235, 0.22);
 }
 
 .btn-teal .btn-icon {

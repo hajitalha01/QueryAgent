@@ -316,8 +316,8 @@
 
 /* ---------- Local tokens (mapped to app tokens) ---------- */
 .st-page {
-  --st-blue: var(--qa-primary, #1E3A8A);
-  --st-blue-d: var(--qa-primary-hover, #172E6E);
+  --st-blue: var(--qa-primary, #2563EB);
+  --st-blue-d: var(--qa-primary-hover, #1D4ED8);
   --st-line: var(--qa-border, #e5e9f0);
   --st-line-strong: var(--qa-border-strong, #d6dce6);
   --st-text: var(--qa-text-strong, #0f172a);
@@ -327,7 +327,7 @@
   --st-card: var(--qa-white, #ffffff);
   --st-soft: #eef2f7;
   --st-radius: var(--qa-radius-xl, 12px);
-  --st-focus: var(--qa-shadow-focus, 0 0 0 3px rgba(30, 58, 138, 0.25));
+  --st-focus: var(--qa-shadow-focus, 0 0 0 3px rgba(37, 99, 235, 0.25));
 
   width: 100%;
   color: var(--st-text);
@@ -765,7 +765,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   background: #eff6ff;
-  color: #1E3A8A;
+  color: var(--qa-primary);
   margin-bottom: 16px;
   font-size: var(--fs-base);
 }

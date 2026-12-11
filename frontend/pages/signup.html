@@ -17,12 +17,32 @@
   <link rel="stylesheet" href="../css/base/typography.css">
   <link rel="stylesheet" href="../css/pages/signup.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/components/site-chrome.css">
+  <script src="../js/shared/config.js"></script>
+  <script src="../js/shared/api.js"></script>
 </head>
 <body>
+  <header class="site-header" id="siteHeader">
+    <div class="site-header__inner">
+      <a href="../../website/index.html" class="site-brand"><span class="site-brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a>
+      <nav class="site-nav" aria-label="Website">
+        <a href="../../website/index.html">Home</a>
+        <a href="../../website/features.html">Features</a>
+        <a href="../../website/how-it-works.html">How It Works</a>
+        <a href="../../website/about.html">About Us</a>
+        <a href="../../website/contact.html">Contact Us</a>
+      </nav>
+      <div class="site-actions">
+        <a href="login.html" class="site-btn site-btn--outline">Login</a>
+        <a href="signup.html" class="site-btn site-btn--primary is-current">Get Started</a>
+      </div>
+      <button class="site-toggle" id="siteToggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
   <main class="auth-layout">
 
     <section class="auth-brand">
-      <div class="brand-lockup">
+      <a class="brand-lockup" href="../../website/index.html" aria-label="QueryAgent website">
         <span class="logo-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -30,7 +50,7 @@
           </svg>
         </span>
         <span class="brand-lockup__name">QueryAgent</span>
-      </div>
+      </a>
 
       <h1 class="brand-headline">
         <span>Start asking smarter</span>
@@ -243,6 +263,7 @@
 
   <script src="../js/shared/toast.js" defer></script>
   <script src="../js/shared/theme.js" defer></script>
+  <script src="../js/shared/site-chrome.js" defer></script>
   <script src="../js/pages/signup.js" defer></script>
 </body>
 </html>

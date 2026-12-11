@@ -20,7 +20,13 @@
   <link rel="stylesheet" href="../css/components/buttons.css">
   <link rel="stylesheet" href="../css/components/cards.css">
   <link rel="stylesheet" href="../css/pages/database.css">
+  <link rel="stylesheet" href="../css/pages/company-bar.css">
   <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/components/polish.css?v=1">
+  <meta name="qa-status-pill" content="manual">
+  <script src="../js/shared/config.js"></script>
+  <script src="../js/shared/api.js"></script>
+  <script src="../js/shared/session.js"></script>
 </head>
 <body>
   <div class="app-layout">
@@ -142,6 +148,21 @@
 
       <main class="main-content" role="main">
         <section class="database-section" id="database-section">
+        <div class="company-bar" id="company-bar">
+          <div class="company-bar__select">
+            <label class="field__label" for="company-select">Company</label>
+            <div class="field__control">
+              <select class="field__input field__input--select" id="company-select" aria-describedby="company-hint"></select>
+            </div>
+          </div>
+          <div class="company-bar__actions">
+            <button class="btn-secondary" id="company-new-btn" type="button">New company</button>
+            <button class="btn-secondary" id="company-rename-btn" type="button">Rename</button>
+            <button class="btn-secondary" id="company-delete-btn" type="button">Delete</button>
+          </div>
+          <p class="company-bar__hint" id="company-hint">Each company has its own database connection.</p>
+        </div>
+
           <div class="database-card" id="database-card">
             <div class="database-card__illustration" aria-hidden="true">
               <svg class="database-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -239,43 +260,101 @@
                 <span class="connected-stat__label">Schema Version</span>
               </div>
             </div>
-            <section class="database-tables-section" id="database-tables-section" aria-labelledby="tables-heading">
-              <h2 class="section-title" id="tables-heading">Database Tables</h2>
-              <div class="table-wrapper" id="tables-wrapper">
-                <table class="data-table" id="tables-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Table Name</th>
-                      <th scope="col">Rows</th>
-                      <th scope="col">Columns</th>
-                      <th scope="col">Description</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tables-tbody">
-                  </tbody>
-                </table>
+            <section class="schema-explorer" id="schema-explorer" aria-labelledby="schema-explorer-heading">
+              <div class="schema-toolbar">
+                <div class="schema-toolbar__info">
+                  <h2 class="section-title schema-toolbar__title" id="schema-explorer-heading">Schema Explorer</h2>
+                  <div class="schema-meta" id="schema-meta">
+                    <span class="schema-meta__item">
+                      <span class="schema-meta__label">Schemas</span>
+                      <span class="schema-meta__value" id="schema-names">—</span>
+                    </span>
+                    <span class="schema-meta__item">
+                      <span class="schema-meta__label">Last refreshed</span>
+                      <span class="schema-meta__value" id="schema-last-refreshed">—</span>
+                    </span>
+                    <span class="schema-meta__badge" id="schema-preview-badge" hidden>Preview not saved</span>
+                  </div>
+                </div>
+                <div class="schema-toolbar__actions">
+                  <button class="btn-secondary" id="fetch-schema-btn" type="button">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3"/>
+                      <path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                    </svg>
+                    <span>Fetch Schema</span>
+                  </button>
+                  <button class="btn-primary" id="refresh-schema-btn" type="button">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M23 4v6h-6"/>
+                      <path d="M1 20v-6h6"/>
+                      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    <span>Refresh Schema</span>
+                  </button>
+                </div>
               </div>
-              <p class="empty-state" id="tables-empty" hidden>No table information available. Refresh schema to load data.</p>
-            </section>
-            <section class="schema-info-section" id="schema-info-section" aria-labelledby="schema-heading">
-              <h2 class="section-title" id="schema-heading">Schema Information</h2>
-              <div class="table-wrapper" id="schema-wrapper">
-                <table class="data-table" id="schema-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Table Name</th>
-                      <th scope="col">Column Name</th>
-                      <th scope="col">Data Type</th>
-                      <th scope="col">Primary Key</th>
-                      <th scope="col">Foreign Key</th>
-                      <th scope="col">Nullable</th>
-                    </tr>
-                  </thead>
-                  <tbody id="schema-tbody">
-                  </tbody>
-                </table>
-              </div>
-              <p class="empty-state" id="schema-empty" hidden>No schema information available. Refresh schema to load data.</p>
+              <p class="schema-status" id="schema-status" role="status" aria-live="polite" hidden></p>
+              <section class="database-tables-section" id="database-tables-section" aria-labelledby="tables-heading">
+                <h2 class="section-title" id="tables-heading">Database Tables</h2>
+                <div class="table-wrapper" id="tables-wrapper">
+                  <table class="data-table" id="tables-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Table Name</th>
+                        <th scope="col">Schema</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Columns</th>
+                        <th scope="col">Primary Key</th>
+                        <th scope="col">Foreign Keys</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tables-tbody">
+                    </tbody>
+                  </table>
+                </div>
+                <p class="empty-state" id="tables-empty" hidden>No table metadata loaded yet. Use Fetch Schema to inspect the database.</p>
+              </section>
+              <section class="schema-info-section" id="schema-info-section" aria-labelledby="schema-heading">
+                <h2 class="section-title" id="schema-heading">Schema Information</h2>
+                <div class="table-wrapper" id="schema-wrapper">
+                  <table class="data-table" id="schema-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Schema</th>
+                        <th scope="col">Table Name</th>
+                        <th scope="col">Column Name</th>
+                        <th scope="col">Data Type</th>
+                        <th scope="col">Primary Key</th>
+                        <th scope="col">Foreign Key</th>
+                        <th scope="col">Nullable</th>
+                      </tr>
+                    </thead>
+                    <tbody id="schema-tbody">
+                    </tbody>
+                  </table>
+                </div>
+                <p class="empty-state" id="schema-empty" hidden>No column metadata loaded yet. Use Fetch Schema to inspect the database.</p>
+              </section>
+              <section class="relationships-section" id="relationships-section" aria-labelledby="relationships-heading">
+                <h2 class="section-title" id="relationships-heading">Table Relationships</h2>
+                <div class="table-wrapper" id="relationships-wrapper">
+                  <table class="data-table" id="relationships-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Source Table</th>
+                        <th scope="col">Source Columns</th>
+                        <th scope="col">Target Table</th>
+                        <th scope="col">Target Columns</th>
+                        <th scope="col">Constraint</th>
+                      </tr>
+                    </thead>
+                    <tbody id="relationships-tbody">
+                    </tbody>
+                  </table>
+                </div>
+                <p class="empty-state" id="relationships-empty" hidden>No foreign-key relationships found.</p>
+              </section>
             </section>
             <section class="connection-details-section" id="connection-details-section" aria-labelledby="connection-details-heading">
               <h2 class="section-title" id="connection-details-heading">Connection Details</h2>
@@ -313,20 +392,18 @@
               </div>
             </section>
             <div class="connected-actions">
+              <button class="btn-secondary" id="edit-db-btn" type="button">
+                <span>Edit Connection</span>
+              </button>
+              <button class="btn-secondary" id="test-db-btn" type="button">
+                <span>Test Connection</span>
+              </button>
               <button class="btn-secondary" id="disconnect-db-btn" type="button">
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                   <polyline points="22 4 12 14.01 9 11.01"/>
                 </svg>
                 <span>Disconnect</span>
-              </button>
-              <button class="btn-primary" id="refresh-schema-btn" type="button">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M23 4v6h-6"/>
-                  <path d="M1 20v-6h6"/>
-                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                </svg>
-                <span>Refresh Schema</span>
               </button>
             </div>
           </div>
@@ -347,7 +424,7 @@
       </button>
       <div class="modal__header">
         <h2 id="modal-title" class="modal__title">Connect Database</h2>
-        <p class="modal__subtitle">Enter your PostgreSQL details. Connection parameters are validated before use.</p>
+        <p class="modal__subtitle" id="modal-subtitle">Enter your PostgreSQL details. The connection is tested before it is saved, and the password is stored encrypted.</p>
       </div>
       <form class="modal__form" id="connect-db-form" novalidate>
         <div class="modal__body">
@@ -519,7 +596,7 @@
                     <path d="M20 6 9 17l-5-5"/>
                   </svg>
                 </span>
-                <span>Use SSL connection</span>
+                <span>Use SSL connection <small class="field__hint">(untick if your server has no SSL, e.g. local PostgreSQL)</small></span>
               </label>
             </div>
           </div>
@@ -540,7 +617,7 @@
         <div class="modal__footer" id="modal-footer">
           <button class="btn-secondary" type="button" id="modal-cancel">Cancel</button>
           <button class="btn-teal" type="button" id="modal-test-again">
-            <span>Test Again</span>
+            <span>Test Connection</span>
           </button>
           <button class="btn-primary" type="button" id="modal-retry">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -548,7 +625,7 @@
               <path d="M1 20v-6h6"/>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
             </svg>
-            <span>Retry Connection</span>
+            <span>Connect</span>
           </button>
         </div>
         <div class="modal__footer modal__footer--submitting" id="modal-footer-submitting" hidden>
@@ -567,17 +644,17 @@
         <div class="progress-steps" id="progress-steps">
           <div class="progress-step" data-step="1">
             <span class="progress-step__icon" aria-hidden="true">1</span>
-            <span class="progress-step__text">Connecting to your database...</span>
+            <span class="progress-step__text">Testing the connection...</span>
           </div>
           <div class="progress-step" data-step="2">
             <span class="progress-step__icon" aria-hidden="true">2</span>
-            <span class="progress-step__text">Connection established</span>
+            <span class="progress-step__text">Saving the connection securely</span>
           </div>
-          <div class="progress-step" data-step="3">
+          <div class="progress-step" data-step="3" hidden>
             <span class="progress-step__icon" aria-hidden="true">3</span>
             <span class="progress-step__text">Fetching database schema...</span>
           </div>
-          <div class="progress-step" data-step="4">
+          <div class="progress-step" data-step="4" hidden>
             <span class="progress-step__icon" aria-hidden="true">4</span>
             <span class="progress-step__text">Analyzing tables and columns</span>
           </div>
@@ -591,11 +668,41 @@
     </div>
   </div>
 
+  <div class="modal" id="company-modal" role="dialog" aria-modal="true" aria-labelledby="company-modal-title" hidden>
+    <div class="modal__container modal__container--small">
+      <button class="modal__close" id="company-modal-close" type="button" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="modal__header">
+        <h2 id="company-modal-title" class="modal__title">New company</h2>
+        <p class="modal__subtitle" id="company-modal-subtitle">Companies keep your database connections separate.</p>
+      </div>
+      <form class="modal__form" id="company-form" novalidate>
+        <div class="modal__body">
+          <div class="field" id="company-name-field">
+            <label class="field__label" for="company-name">Company name</label>
+            <div class="field__control">
+              <input class="field__input" type="text" id="company-name" name="company-name" maxlength="150" placeholder="Enter company name" autocomplete="organization" aria-describedby="company-name-error">
+            </div>
+            <p class="field__error" id="company-name-error" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn-secondary" type="button" id="company-modal-cancel">Cancel</button>
+          <button class="btn-primary" type="submit" id="company-modal-submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="../js/shared/toast.js" defer></script>
   <script src="../js/shared/sidebar.js" defer></script>
   <script src="../js/shared/header.js" defer></script>
   <script src="../js/shared/navigation.js" defer></script>
   <script src="../js/shared/theme.js" defer></script>
+  <script src="../js/shared/polish.js" defer></script>
   <script src="../js/pages/database.js" defer></script>
 </body>
 </html>

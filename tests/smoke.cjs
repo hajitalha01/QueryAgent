@@ -6,6 +6,11 @@
  * Serves ./frontend on a temporary local port and checks every page for
  * console errors, broken local requests, horizontal overflow (4 viewports),
  * working navigation/sidebar, and the Help & Support chatbot scrolling.
+ *
+ * This is a layout/navigation test, so it does not need the real backend: the
+ * browser requests to /api/v1/** are answered by a small fixture below (a logged-in
+ * user and no companies). The application itself never uses fixtures. For the real
+ * frontend <-> backend flow see README.md ("Testing").
  */
 const http = require('http');
 const fs = require('fs');
@@ -13,9 +18,9 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', 'frontend');
-const PAGES = ['login', 'signup', 'chat', 'dashboard-templates', 'dashboard-generating',
+const PAGES = ['login', 'signup', 'forgot-password', 'chat', 'dashboard-templates', 'dashboard-generating',
   'database', 'see-data', 'privacy-permissions', 'settings', 'help-support'];
-const APP_PAGES = PAGES.filter((p) => !['login', 'signup'].includes(p));
+const APP_PAGES = PAGES.filter((p) => !['login', 'signup', 'forgot-password'].includes(p));
 const VIEWPORTS = [[375, 740], [768, 1024], [1024, 768], [1440, 900]];
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.png': 'image/png' };
 
@@ -37,11 +42,26 @@ function serve() {
   const srv = await serve();
   const base = `http://localhost:${srv.address().port}`;
   const browser = await chromium.launch();
+
+  // Test fixture for the API (see the note at the top of this file)
+  const FIXTURE_USER = { id: '00000000-0000-0000-0000-000000000001', full_name: 'Test User', email: 'test@example.com', username: 'test_user', is_active: true, is_verified: false };
+  const newCtx = async (viewport) => {
+    const context = await browser.newContext({ viewport });
+    await context.route('**/api/v1/**', (route) => {
+      const url = new URL(route.request().url());
+      const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': route.request().headers().origin || '*', 'Access-Control-Allow-Credentials': 'true' }, body: JSON.stringify(body) });
+      if (route.request().method() === 'OPTIONS') return json(200, {});
+      if (url.pathname.endsWith('/auth/me')) return json(200, FIXTURE_USER);
+      if (url.pathname.endsWith('/companies/')) return json(200, []);
+      return json(404, { detail: 'Not Found' });
+    });
+    return context;
+  };
   const isExternal = (u) => !u.startsWith(base) && !u.startsWith('data:');
 
   for (const [w, h] of VIEWPORTS) {
     console.log(`\n== viewport ${w}x${h}`);
-    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const ctx = await newCtx({ width: w, height: h });
     const page = await ctx.newPage();
     let errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -51,6 +71,7 @@ function serve() {
     for (const name of PAGES) {
       errors = [];
       await page.goto(`${base}/pages/${name}.html`);
+      await page.waitForFunction(() => !document.documentElement.classList.contains('qa-auth-pending'));
       await page.waitForTimeout(250);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(overflow <= 1, `${name} @${w}: horizontal overflow ${overflow}px`);
@@ -60,7 +81,7 @@ function serve() {
 
   // ---- Navigation & sidebar (desktop)
   console.log('\n== navigation');
-  let ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  let ctx = await newCtx({ width: 1440, height: 900 });
   let page = await ctx.newPage();
   for (const name of APP_PAGES) {
     await page.goto(`${base}/pages/${name}.html`);
@@ -145,7 +166,7 @@ function serve() {
 
   // ---- Mobile drawer + chatbot
   console.log('\n== mobile');
-  ctx = await browser.newContext({ viewport: { width: 375, height: 740 } });
+  ctx = await newCtx({ width: 375, height: 740 });
   page = await ctx.newPage();
   await page.goto(`${base}/pages/help-support.html`);
   ok(!(await page.locator('.sidebar').evaluate((el) => el.getBoundingClientRect().right > 0)), 'sidebar hidden on mobile');

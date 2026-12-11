@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QueryAgent | Ask your data anything</title>
+  <meta name="description" content="QueryAgent lets you ask your database questions in plain language and get clear answers.">
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a>
+      <nav class="nav__links" aria-label="Main"><a href="index.html" class="is-active">Home</a><a href="features.html">Features</a><a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></nav>
+      <div class="nav__actions">
+        <a href="../frontend/pages/login.html" class="btn btn--outline">Login</a>
+        <a href="../frontend/pages/signup.html" class="btn btn--primary">Get Started</a>
+      </div>
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero-wrap">
+      <div class="hero-bg" aria-hidden="true"><span class="blob blob--a"></span><span class="blob blob--b"></span><span class="blob blob--c"></span></div>
+      <div class="hero container">
+      <div class="hero__text">
+        <span class="badge"><i></i>AI-powered business analytics</span>
+        <h1>Ask your database anything. Get <span class="rotator"><span>answers</span><span>insights</span><span>reports</span><span>dashboards</span></span> in seconds.</h1>
+        <p class="lead">Type a question in plain language. QueryAgent finds the answer in your data, no SQL needed.</p>
+        <div class="hero__actions"><a href="../frontend/pages/signup.html" class="btn btn--primary btn--lg">Get Started</a><a href="features.html" class="btn btn--outline btn--lg">See Features</a></div>
+        <div class="hero__try"><span>Try a question:</span><button class="chip is-active" data-i="0">Top city by sales</button><button class="chip" data-i="1">Customers this month</button><button class="chip" data-i="2">Best product</button></div>
+      </div>
+      <div class="hero__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="mock"><div class="mock__side"><div class="on">New chat</div><div>Dashboards</div><div>Database</div><div>Settings</div><div>Help</div></div><div class="mock__main" id="heroChat">
+<div class="msg msg--user" id="q">Which city had the highest sales this month?</div>
+<div class="msg msg--ai" id="a">Lahore had the highest sales this month at Rs. 4.2M, up 12% from last month.<a>See Data</a></div>
+<div class="mock__input">Ask a question about your data...<b></b></div></div></div></div></div>
+    </div>
+    </section>
+
+
+    <section class="section section--white">
+      <div class="container">
+        <div class="section-head"><h2>Your data has the answers. Getting them is the hard part.</h2></div>
+        <div class="grid grid--3">
+          <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></span><h3>Not everyone knows SQL</h3><p>Simple questions wait for a developer to write a query.</p></div>
+          <div class="card"><span class="icon icon--teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Reports take too long</h3><p>A small report can take hours or even days to prepare.</p></div>
+          <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span><h3>Data is hard to reach</h3><p>The right people cannot always see the data they need.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>What QueryAgent does</h2></div>
+        <div class="grid grid--3">
+          <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3>Answers in chat</h3><p>Ask in plain language and get a clear answer.</p></div>
+          <div class="card"><span class="icon icon--teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><h3>Connect your database</h3><p>Link your PostgreSQL database in a few steps.</p></div>
+          <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><h3>Dashboards</h3><p>Pick one of 8 templates and get a dashboard.</p></div>
+          <div class="card"><span class="icon icon--teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><h3>AI assistant</h3><p>Ask questions about your dashboard as you view it.</p></div>
+          <div class="card"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span><h3>See Data</h3><p>Check the table behind any answer.</p></div>
+          <div class="card"><span class="icon icon--teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Privacy control</h3><p>Decide who can view or download raw data.</p></div>
+        </div>
+        <p class="more"><a href="features.html">Explore all features</a></p>
+      </div>
+    </section>
+
+    <section class="section section--white">
+      <div class="container">
+        <div class="section-head"><h2>Start in three steps</h2></div>
+        <div class="grid grid--3">
+          <div class="card step"><span class="step__n">1</span><h3>Connect your database</h3><p>Enter your host and database name.</p></div>
+          <div class="card step"><span class="step__n">2</span><h3>Ask a question</h3><p>Type it in the chat, just like a message.</p></div>
+          <div class="card step"><span class="step__n">3</span><h3>Get your answer</h3><p>Read the answer, check the data, or build a dashboard.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><h2>A quick look inside</h2></div>
+        <div class="grid grid--2"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="mock"><div class="mock__side"><div>New chat</div><div class="on">Dashboards</div><div>Database</div><div>Settings</div><div>Help</div></div><div class="mock__main">
+<div class="kpis"><div class="kpi">Revenue<strong>Rs. 4.2M</strong></div><div class="kpi">Orders<strong>1,284</strong></div><div class="kpi">Customers<strong>356</strong></div></div>
+<div class="bars"><i style="height:45%"></i><i style="height:60%"></i><i class="t" style="height:80%"></i><i style="height:55%"></i><i style="height:70%"></i><i class="t" style="height:95%"></i><i style="height:65%"></i><i style="height:85%"></i></div>
+<div class="msg msg--ai" style="max-width:100%">AI Assistant: Revenue is up 12%. Want it by city?</div></div></div></div><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="pane"><h3>Database connection</h3><div class="field"><label>Host</label><div>db.company.com</div></div><div class="field"><label>Database name</label><div>sales_db</div></div><div><span class="pill pill--ok">Connected</span></div></div></div></div>
+      </div>
+    </section>
+
+    <section class="trust">
+      <div class="container trust__grid">
+        <div><h2>Your data stays in your control</h2><p>Your database stays separate from QueryAgent's own database. Permissions are enforced on the server.</p></div>
+        <ul><li>Control who can view raw data</li><li>Control who can download data</li><li>Separate customer database</li></ul>
+      </div>
+    </section>
+
+    <section class="section"><div class="container"><div class="cta"><h2>Try QueryAgent today</h2><p>Connect your database and ask your first question.</p><a href="../frontend/pages/signup.html" class="btn btn--white btn--lg">Get Started</a></div></div></section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div><a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a><p>Ask your database questions in plain language and get clear answers.</p></div>
+        <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="features.html">Features</a></li><li><a href="how-it-works.html">How It Works</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="../frontend/pages/login.html">Login</a></li></ul></div>
+        <div><h4>Contact</h4><ul><li>queryagent.fyp@gmail.com</li><li>Sir Syed CASE Institute of Technology</li></ul></div>
+      </div>
+      <div class="footer__bottom">© <span id="year">2026</span> QueryAgent. Final Year Project, Department of Computer Science.</div>
+    </div>
+  </footer>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

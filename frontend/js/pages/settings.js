@@ -197,16 +197,6 @@
         dataDownloadToggle.checked = savedDataDownload === 'true';
       }
 
-      var savedProfile = {};
-      try {
-        savedProfile = JSON.parse(localStorage.getItem('qa_profile') || '{}') || {};
-      } catch (profileError) {
-        savedProfile = {};
-      }
-      if (savedProfile.fullName) fullNameInput.value = savedProfile.fullName;
-      if (savedProfile.username) usernameInput.value = savedProfile.username;
-      if (savedProfile.email) emailInput.value = savedProfile.email;
-
       updateAppearanceSelection();
     } catch (e) {
       console.warn('Failed to load preferences from localStorage:', e);
@@ -428,30 +418,40 @@
     });
   }
 
+  function showToast(message, type) {
+    if (window.QA && window.QA.toast) window.QA.toast(message, type);
+  }
+
   function handleAccountSubmit(event) {
     event.preventDefault();
 
     if (!validateAccountForm()) return;
 
-    var profile = {
-      fullName: fullNameInput.value.trim(),
-      username: usernameInput.value.trim(),
-      email: emailInput.value.trim()
-    };
-    try {
-      localStorage.setItem('qa_profile', JSON.stringify(profile));
-    } catch (profileError) {
-      console.warn('Failed to save profile to localStorage:', profileError);
-    }
-
     saveAccountBtn.disabled = true;
     saveAccountBtn.querySelector('.btn-text').textContent = 'Saving...';
 
-    setTimeout(function () {
+    window.QA.api.patch('/auth/me', {
+      full_name: fullNameInput.value.trim(),
+      username: usernameInput.value.trim().toLowerCase()
+    }).then(function (user) {
+      window.QA.session.updateUser(user);
+      fillAccountForm(user);
+      showToast('Your account has been updated.', 'success');
+    }).catch(function (error) {
+      if (error.fields && error.fields.username) setFieldError('username', error.fields.username);
+      else if (error.fields && error.fields.full_name) setFieldError('full-name', error.fields.full_name);
+      else if (error.status === 409) setFieldError('username', error.message);
+      else showToast(error.message, 'error');
+    }).then(function () {
       saveAccountBtn.disabled = false;
       saveAccountBtn.querySelector('.btn-text').textContent = 'Save Changes';
-      alert('Account save is not available yet. Backend integration is required.');
-    }, 1000);
+    });
+  }
+
+  function fillAccountForm(user) {
+    fullNameInput.value = user.full_name || '';
+    usernameInput.value = user.username || '';
+    emailInput.value = user.email || '';
   }
 
   function validateAccountForm() {
@@ -523,12 +523,26 @@
     modalSubmit.querySelector('.btn-text').textContent = 'Changing...';
     modalSubmit.querySelector('.btn-spinner').hidden = false;
 
-    setTimeout(function () {
+    window.QA.api.post('/auth/change-password', {
+      current_password: currentPasswordInput.value,
+      new_password: newPasswordInput.value
+    }).then(function () {
+      changePasswordForm.reset();
+      clearAllPasswordErrors();
+      showToast('Your password has been changed.', 'success');
+    }).catch(function (error) {
+      if (error.fields && error.fields.new_password) {
+        setFieldError('new-password', error.fields.new_password);
+      } else if (error.status === 400) {
+        setFieldError('current-password', error.message);
+      } else {
+        showToast(error.message, 'error');
+      }
+    }).then(function () {
       modalSubmit.disabled = false;
       modalSubmit.querySelector('.btn-text').textContent = 'Change Password';
       modalSubmit.querySelector('.btn-spinner').hidden = true;
-      alert('Password change is not available yet. Backend integration is required.');
-    }, 1000);
+    });
   }
 
   function validateChangePasswordForm() {
@@ -584,13 +598,7 @@
       <span>Logging out...</span>
     `;
 
-    setTimeout(function () {
-      logoutBtn.innerHTML = `
-        <span>Log Out</span>
-      `;
-      logoutBtn.disabled = false;
-      alert('Logout is not available yet. Backend integration is required.');
-    }, 1000);
+    window.QA.session.logout();
   }
 
   function openDeleteHistoryModal() {
@@ -710,6 +718,13 @@
   } else {
     init();
   }
+
+  // Account details come from the backend (GET /auth/me), not from the browser
+  window.QA.session.whenReady().then(function (user) {
+    fillAccountForm(user);
+    emailInput.readOnly = true;
+    emailInput.title = 'Your email address cannot be changed here.';
+  });
 
   window.QueryAgentSettings = {
     setTheme,

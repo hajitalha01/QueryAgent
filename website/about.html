@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | QueryAgent</title>
+  <meta name="description" content="About the QueryAgent final year project and the team behind it.">
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/about.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a>
+      <nav class="nav__links" aria-label="Main"><a href="index.html">Home</a><a href="features.html">Features</a><a href="how-it-works.html">How It Works</a><a href="about.html" class="is-active">About Us</a><a href="contact.html">Contact Us</a></nav>
+      <div class="nav__actions">
+        <a href="../frontend/pages/login.html" class="btn btn--outline">Login</a>
+        <a href="../frontend/pages/signup.html" class="btn btn--primary">Get Started</a>
+      </div>
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="page-head"><div class="container"><h1>Making data easy for everyone</h1><p class="lead">QueryAgent is a final year project that lets anyone get answers from business data by asking a question.</p></div></section>
+    <section class="section"><div class="container">
+      <div class="grid grid--2 about__mission">
+        <div><h2>Our mission</h2><p class="lead">Many people cannot get answers from their data because they do not know SQL. We want anyone to ask a question in plain language and get a correct answer.</p></div>
+        <div class="card"><h3>What we built</h3><p>A single agent that understands a question, finds the right data in your database and replies clearly. Dashboards and privacy controls are built in.</p></div>
+      </div>
+    </div></section>
+    <section class="section section--white"><div class="container">
+      <div class="section-head"><h2>The team</h2></div>
+      <div class="grid grid--3"><div class="card member"><div class="avatar">UA</div><h3>Usman Aslam</h3><p>Team member</p></div><div class="card member"><div class="avatar">MT</div><h3>Muhammad Talha Ramzan</h3><p>Team member</p></div><div class="card member"><div class="avatar">HK</div><h3>Dr. Hameed Ullah Khan</h3><p>Project supervisor</p></div></div>
+    </div></section>
+    <section class="section"><div class="container"><div class="grid grid--2">
+      <div class="card"><h3>Institute</h3><p>Sir Syed CASE Institute of Technology, Department of Computer Science.</p></div>
+      <div class="card"><h3>Technology</h3><div class="tags"><span>PostgreSQL</span><span>Plotly</span><span>Qwen2.5-Coder 7B</span><span>MiniLM-L6-v2</span></div></div>
+    </div></div></section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div><a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a><p>Ask your database questions in plain language and get clear answers.</p></div>
+        <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="features.html">Features</a></li><li><a href="how-it-works.html">How It Works</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="../frontend/pages/login.html">Login</a></li></ul></div>
+        <div><h4>Contact</h4><ul><li>queryagent.fyp@gmail.com</li><li>Sir Syed CASE Institute of Technology</li></ul></div>
+      </div>
+      <div class="footer__bottom">© <span id="year">2026</span> QueryAgent. Final Year Project, Department of Computer Science.</div>
+    </div>
+  </footer>
+  <script src="js/common.js"></script>
+  <script src="js/about.js"></script>
+</body>
+</html>

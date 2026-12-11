@@ -660,28 +660,35 @@
   width: auto;
 }
 
-/* ---------- Blue sidebar (System theme, light OS) ---------- */
+/* Sidebar uses the website blue on the dark theme too */
+:root[data-theme="dark"] .sidebar {
+  --qa-primary: #2563EB;
+  --qa-primary-hover: #1D4ED8;
+  --qa-primary-active: #1E40AF;
+}
 
-:root[data-theme-mode="system"][data-theme="light"] .sidebar__new-chat {
+/* ---------- Navy sidebar on light theme ---------- */
+
+:root[data-theme="light"] .sidebar__new-chat {
   background-color: var(--sb-accent-bg);
   color: var(--sb-accent-text);
 }
 
-:root[data-theme-mode="system"][data-theme="light"] .sidebar__new-chat {
+:root[data-theme="light"] .sidebar__new-chat {
   border-color: rgba(255, 255, 255, .22);
 }
 
-:root[data-theme-mode="system"][data-theme="light"] .sidebar__new-chat:hover {
-  background-color: #2748A8;
+:root[data-theme="light"] .sidebar__new-chat:hover {
+  background-color: #1D4ED8;
 }
 
-:root[data-theme-mode="system"][data-theme="light"] .sidebar .avatar {
+:root[data-theme="light"] .sidebar .avatar {
   background-color: rgba(255, 255, 255, .22);
 }
 
-:root[data-theme-mode="system"][data-theme="light"] .sidebar__brand .logo-mark {
+:root[data-theme="light"] .sidebar__brand .logo-mark {
   background-color: #fff;
-  color: #0F2557;
+  color: #111827;
 }
 
 /* ---------- Collapsed sidebar (icon rail, desktop only) ---------- */

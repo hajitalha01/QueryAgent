@@ -488,8 +488,8 @@
   }
 
   function handleLogout() {
-    if (window.QA && window.QA.toast) {
-      window.QA.toast('Log out is not available yet. The backend is not connected.', 'info');
+    if (window.QA && window.QA.session) {
+      window.QA.session.logout();
     }
   }
 

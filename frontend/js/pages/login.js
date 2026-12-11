@@ -11,7 +11,8 @@
   const emailInput = document.getElementById('email');
   const passwordInput = document.getElementById('password');
   const passwordToggle = document.getElementById('password-toggle');
-  const forgotPassword = document.getElementById('forgot-password');
+  const submitButton = form.querySelector('button[type="submit"]');
+  const NEXT_PATTERN = /^[a-z0-9-]+\.html$/i;
 
   const fields = {
     email: {
@@ -95,26 +96,55 @@
     passwordInput.focus();
   });
 
+  function setLoading(isLoading) {
+    submitButton.disabled = isLoading;
+    submitButton.textContent = isLoading ? 'Logging in...' : 'Log in';
+  }
+
+  function destination() {
+    const next = new URLSearchParams(window.location.search).get('next');
+    return next && NEXT_PATTERN.test(next) && next !== 'login.html' ? next : 'chat.html';
+  }
+
+  function showNoticeFromUrl() {
+    const reason = new URLSearchParams(window.location.search).get('reason');
+    const notices = {
+      expired: ['Your session has expired. Please log in again.', 'warning'],
+      required: ['Please log in to continue.', 'info'],
+      loggedout: ['You have been logged out.', 'success'],
+      registered: ['Account created. Please log in.', 'success'],
+      reset: ['Password reset. Log in with your new password.', 'success']
+    };
+    if (notices[reason]) setTimeout(function () { notify(notices[reason][0], notices[reason][1]); }, 300);
+  }
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
 
     if (!validateForm()) return;
 
-    // Authentication is not wired yet. The validated credentials are kept for the
-    // future FastAPI login endpoint; nothing is sent and no success state is faked.
-    const credentials = {
+    setLoading(true);
+
+    window.QA.api.post('/auth/login', {
       email: emailInput.value.trim(),
       password: passwordInput.value,
       remember: document.getElementById('remember').checked
-    };
+    }, { skipAuthRedirect: true }).then(function () {
+      window.location.replace(destination());
+    }).catch(function (error) {
+      setLoading(false);
 
-    void credentials;
-
-    notify('Login is not available yet. The backend is not connected.', 'info');
+      if (error.status === 401) {
+        setFieldState(fields.password, 'Incorrect email or password.');
+        passwordInput.focus();
+      } else if (error.status === 422 && (error.fields.email || error.fields.password)) {
+        if (error.fields.email) setFieldState(fields.email, error.fields.email);
+        if (error.fields.password) setFieldState(fields.password, error.fields.password);
+      } else {
+        notify(error.message, 'error');
+      }
+    });
   });
 
-  forgotPassword.addEventListener('click', function () {
-    // Password reset flow will be connected once the backend endpoint exists.
-    notify('Password reset is not available yet.', 'info');
-  });
+  showNoticeFromUrl();
 })();

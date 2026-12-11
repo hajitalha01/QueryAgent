@@ -8,6 +8,7 @@
   const recentChatsList = document.getElementById('recent-chats-list');
   const connectDbBtn = document.getElementById('connect-db-btn');
   const disconnectDbBtn = document.getElementById('disconnect-db-btn');
+  const fetchSchemaBtn = document.getElementById('fetch-schema-btn');
   const refreshSchemaBtn = document.getElementById('refresh-schema-btn');
   const databaseCard = document.getElementById('database-card');
   const databaseConnected = document.getElementById('database-connected');
@@ -24,10 +25,16 @@
   const statColumns = document.getElementById('stat-columns');
   const statLastConnected = document.getElementById('stat-last-connected');
   const statSchemaVersion = document.getElementById('stat-schema-version');
+  const schemaStatus = document.getElementById('schema-status');
+  const schemaNames = document.getElementById('schema-names');
+  const schemaLastRefreshed = document.getElementById('schema-last-refreshed');
+  const schemaPreviewBadge = document.getElementById('schema-preview-badge');
   const tablesTbody = document.getElementById('tables-tbody');
   const tablesEmpty = document.getElementById('tables-empty');
   const schemaTbody = document.getElementById('schema-tbody');
   const schemaEmpty = document.getElementById('schema-empty');
+  const relationshipsTbody = document.getElementById('relationships-tbody');
+  const relationshipsEmpty = document.getElementById('relationships-empty');
   const detailConnName = document.getElementById('detail-conn-name');
   const detailDbType = document.getElementById('detail-db-type');
   const detailHost = document.getElementById('detail-host');
@@ -57,11 +64,57 @@
   const modalFooter = document.getElementById('modal-footer');
   const modalFooterSubmitting = document.getElementById('modal-footer-submitting');
   const dbHostField = document.getElementById('db-host-field');
+  const sslCheckbox = document.getElementById('db-ssl');
+  const modalTitle = document.getElementById('modal-title');
+  const modalSubtitle = document.getElementById('modal-subtitle');
+  const modalTestAgainLabel = modalTestAgain.querySelector('span');
+  const editDbBtn = document.getElementById('edit-db-btn');
+  const testDbBtn = document.getElementById('test-db-btn');
+
+  const companyBar = document.getElementById('company-bar');
+  const companySelect = document.getElementById('company-select');
+  const companyHint = document.getElementById('company-hint');
+  const companyNewBtn = document.getElementById('company-new-btn');
+  const companyRenameBtn = document.getElementById('company-rename-btn');
+  const companyDeleteBtn = document.getElementById('company-delete-btn');
+  const companyModal = document.getElementById('company-modal');
+  const companyModalTitle = document.getElementById('company-modal-title');
+  const companyModalClose = document.getElementById('company-modal-close');
+  const companyModalCancel = document.getElementById('company-modal-cancel');
+  const companyModalSubmit = document.getElementById('company-modal-submit');
+  const companyForm = document.getElementById('company-form');
+  const companyNameInput = document.getElementById('company-name');
+
+  const api = window.QA.api;
+  const session = window.QA.session;
+
+  // Server field names -> ids of the form fields in the connect modal
+  const SERVER_FIELD_IDS = {
+    name: 'conn-name',
+    host: 'db-host',
+    port: 'db-port',
+    database_name: 'db-name',
+    username: 'db-username',
+    password: 'db-password'
+  };
 
   let isConnected = false;
   let currentDbConfig = null;
+  let companies = [];
+  let activeCompany = null;
+  let currentConnection = null;
+  let modalMode = 'create';
+  let companyModalMode = 'create';
+  let submitToken = 0;
+  let schemaRequestToken = 0;
+  let schemaBusy = false;
+
+  function notify(message, type) {
+    if (window.QA && window.QA.toast) window.QA.toast(message, type);
+  }
 
   function showDisconnectedState() {
+    schemaRequestToken += 1;
     isConnected = false;
     currentDbConfig = null;
     databaseCard.hidden = false;
@@ -69,17 +122,12 @@
     statusIndicator.className = 'status-indicator status-indicator--disconnected';
     statusText.textContent = 'No database connected';
     clearConnectedStateData();
+    setSchemaBusy(false);
   }
 
   function clearConnectedStateData() {
-    if (statTables) statTables.textContent = '—';
-    if (statColumns) statColumns.textContent = '—';
+    resetSchemaDisplay();
     if (statLastConnected) statLastConnected.textContent = '—';
-    if (statSchemaVersion) statSchemaVersion.textContent = '—';
-    if (tablesTbody) tablesTbody.innerHTML = '';
-    if (schemaTbody) schemaTbody.innerHTML = '';
-    if (tablesEmpty) tablesEmpty.hidden = false;
-    if (schemaEmpty) schemaEmpty.hidden = false;
     if (detailConnName) detailConnName.textContent = '—';
     if (detailDbType) detailDbType.textContent = '—';
     if (detailHost) detailHost.textContent = '—';
@@ -89,14 +137,39 @@
     if (detailSsl) detailSsl.textContent = '—';
   }
 
-  function showConnectedState(config, schemaData) {
+  function resetSchemaDisplay(tableMessage) {
+    if (statTables) statTables.textContent = '—';
+    if (statColumns) statColumns.textContent = '—';
+    if (statSchemaVersion) statSchemaVersion.textContent = '—';
+    if (schemaNames) schemaNames.textContent = '—';
+    if (schemaLastRefreshed) schemaLastRefreshed.textContent = '—';
+    if (schemaPreviewBadge) schemaPreviewBadge.hidden = true;
+    if (tablesTbody) tablesTbody.innerHTML = '';
+    if (schemaTbody) schemaTbody.innerHTML = '';
+    if (relationshipsTbody) relationshipsTbody.innerHTML = '';
+    if (tablesEmpty) {
+      tablesEmpty.hidden = false;
+      tablesEmpty.textContent = tableMessage || 'No table metadata loaded yet. Use Fetch Schema to inspect the database.';
+    }
+    if (schemaEmpty) {
+      schemaEmpty.hidden = false;
+      schemaEmpty.textContent = tableMessage || 'No column metadata loaded yet. Use Fetch Schema to inspect the database.';
+    }
+    if (relationshipsEmpty) {
+      relationshipsEmpty.hidden = false;
+      relationshipsEmpty.textContent = tableMessage || 'No foreign-key relationships found.';
+    }
+    setSchemaStatus('', '');
+  }
+
+  function showConnectedState(config) {
     isConnected = true;
     currentDbConfig = config;
     databaseCard.hidden = true;
     databaseConnected.hidden = false;
 
     statusIndicator.className = 'status-indicator status-indicator--connected';
-    statusText.textContent = 'Connected';
+    statusText.textContent = activeCompany ? 'Connected: ' + activeCompany.name : 'Connected';
 
     connectedDbName.textContent = config.name || 'PostgreSQL Database';
     connectedDbDetails.textContent = `${config.host || 'localhost'}:${config.port || '5432'} • ${config.database || 'public'}`;
@@ -108,65 +181,208 @@
       }
     }
 
-    populateStatistics(schemaData);
-    populateTables(schemaData);
-    populateSchema(schemaData);
+    resetSchemaDisplay();
+    if (statLastConnected) statLastConnected.textContent = config.lastTestedAt ? formatTimestamp(config.lastTestedAt) : '—';
     populateConnectionDetails(config);
   }
 
-  function populateStatistics(schemaData) {
-    if (!schemaData) return;
-
-    if (statTables) statTables.textContent = schemaData.tableCount !== undefined ? String(schemaData.tableCount) : '—';
-    if (statColumns) statColumns.textContent = schemaData.columnCount !== undefined ? String(schemaData.columnCount) : '—';
-    if (statLastConnected) statLastConnected.textContent = schemaData.lastConnected ? formatTimestamp(schemaData.lastConnected) : '—';
-    if (statSchemaVersion) statSchemaVersion.textContent = schemaData.schemaVersion || '—';
+  function setSchemaStatus(message, type) {
+    if (!schemaStatus) return;
+    if (!message) {
+      schemaStatus.hidden = true;
+      schemaStatus.textContent = '';
+      schemaStatus.className = 'schema-status';
+      return;
+    }
+    schemaStatus.hidden = false;
+    schemaStatus.textContent = message;
+    schemaStatus.className = 'schema-status schema-status--' + (type || 'info');
   }
 
-  function populateTables(schemaData) {
+  function setSchemaBusy(busy, action) {
+    schemaBusy = !!busy;
+    if (fetchSchemaBtn) {
+      fetchSchemaBtn.disabled = !!busy || !isConnected;
+      const label = fetchSchemaBtn.querySelector('span');
+      if (label) label.textContent = busy && action === 'fetch' ? 'Fetching...' : 'Fetch Schema';
+    }
+    if (refreshSchemaBtn) {
+      refreshSchemaBtn.disabled = !!busy || !isConnected;
+      const label = refreshSchemaBtn.querySelector('span');
+      if (label) label.textContent = busy && action === 'refresh' ? 'Refreshing...' : 'Refresh Schema';
+    }
+  }
+
+  function updateSchemaStatistics(summary, schemaVersion) {
+    if (statTables) statTables.textContent = summary && summary.table_count !== undefined ? String(summary.table_count) : '—';
+    if (statColumns) statColumns.textContent = summary && summary.column_count !== undefined ? String(summary.column_count) : '—';
+    if (statSchemaVersion) {
+      statSchemaVersion.textContent = schemaVersion !== undefined && schemaVersion !== null && schemaVersion !== ''
+        ? String(schemaVersion)
+        : '—';
+    }
+  }
+
+  function renderSchema(schemaDocument, options) {
+    const mode = options && options.mode ? options.mode : 'stored';
+    const stored = mode === 'stored';
+    const summary = schemaDocument && schemaDocument.summary ? schemaDocument.summary : {};
+    const schemas = schemaDocument && schemaDocument.schemas ? schemaDocument.schemas : [];
+    const names = summary.schema_names && summary.schema_names.length
+      ? summary.schema_names
+      : schemas.map(function (schema) { return schema.name; }).filter(Boolean);
+
+    if (schemaNames) schemaNames.textContent = names.length ? names.join(', ') : '—';
+    if (schemaLastRefreshed) {
+      schemaLastRefreshed.textContent = stored ? formatTimestamp(schemaDocument.last_introspected_at) : 'Not saved yet';
+    }
+    if (schemaPreviewBadge) schemaPreviewBadge.hidden = stored;
+
+    updateSchemaStatistics(summary, stored ? schemaDocument.schema_version : null);
+    populateTables(schemaDocument);
+    populateSchema(schemaDocument);
+    populateRelationships(schemaDocument);
+  }
+
+  function schemaTables(schemaDocument) {
+    const result = [];
+    const schemas = schemaDocument && schemaDocument.schemas ? schemaDocument.schemas : [];
+
+    schemas.forEach(function (schema) {
+      const tables = schema.tables || [];
+      tables.forEach(function (table) {
+        result.push({
+          schemaName: table.schema || schema.name || '',
+          table: table
+        });
+      });
+    });
+
+    return result;
+  }
+
+  function htmlNames(values) {
+    if (!Array.isArray(values) || values.length === 0) {
+      return '<span class="cell-muted">—</span>';
+    }
+    return values.map(function (value) { return escapeHtml(value); }).join(', ');
+  }
+
+  function populateTables(schemaDocument) {
     if (!tablesTbody || !tablesEmpty) return;
 
-    if (!schemaData || !schemaData.tables || schemaData.tables.length === 0) {
+    const tables = schemaTables(schemaDocument);
+
+    if (tables.length === 0) {
       tablesTbody.innerHTML = '';
       tablesEmpty.hidden = false;
+      tablesEmpty.textContent = 'No tables were found in the inspected schemas.';
       return;
     }
 
     tablesEmpty.hidden = true;
-    tablesTbody.innerHTML = schemaData.tables.map(function (table) {
-      const rows = table.rowCount !== undefined ? formatNumber(table.rowCount) : '—';
-      const cols = table.columnCount !== undefined ? String(table.columnCount) : '—';
-      const desc = table.description ? escapeHtml(table.description) : '<span class="cell-muted">—</span>';
+    tablesTbody.innerHTML = tables.map(function (entry) {
+      const table = entry.table;
+      const columns = table.columns || [];
+      const primaryKey = table.primary_key && table.primary_key.columns ? table.primary_key.columns : [];
+      const foreignKeyColumns = [];
+      (table.foreign_keys || []).forEach(function (foreignKey) {
+        (foreignKey.constrained_columns || []).forEach(function (column) {
+          if (foreignKeyColumns.indexOf(column) === -1) foreignKeyColumns.push(column);
+        });
+      });
+
       return `<tr>
-        <td>${escapeHtml(table.name)}</td>
-        <td>${rows}</td>
-        <td>${cols}</td>
-        <td>${desc}</td>
+        <td>${escapeHtml(table.name || '—')}</td>
+        <td>${escapeHtml(entry.schemaName || '—')}</td>
+        <td>${escapeHtml((table.type || 'table') === 'view' ? 'View' : 'Table')}</td>
+        <td>${columns.length}</td>
+        <td>${htmlNames(primaryKey)}</td>
+        <td>${htmlNames(foreignKeyColumns)}</td>
       </tr>`;
     }).join('');
   }
 
-  function populateSchema(schemaData) {
+  function populateSchema(schemaDocument) {
     if (!schemaTbody || !schemaEmpty) return;
 
-    if (!schemaData || !schemaData.columns || schemaData.columns.length === 0) {
+    const rows = [];
+    const schemas = schemaDocument && schemaDocument.schemas ? schemaDocument.schemas : [];
+
+    schemas.forEach(function (schema) {
+      (schema.tables || []).forEach(function (table) {
+        const schemaName = table.schema || schema.name || '';
+        const foreignKeyColumns = [];
+        (table.foreign_keys || []).forEach(function (foreignKey) {
+          (foreignKey.constrained_columns || []).forEach(function (column) {
+            if (foreignKeyColumns.indexOf(column) === -1) foreignKeyColumns.push(column);
+          });
+        });
+
+        (table.columns || []).forEach(function (column) {
+          rows.push({
+            schema: schemaName,
+            table: table.name || '',
+            column: column,
+            isForeignKey: foreignKeyColumns.indexOf(column.name) !== -1
+          });
+        });
+      });
+    });
+
+    if (rows.length === 0) {
       schemaTbody.innerHTML = '';
       schemaEmpty.hidden = false;
+      schemaEmpty.textContent = 'No columns were found in the inspected schemas.';
       return;
     }
 
     schemaEmpty.hidden = true;
-    schemaTbody.innerHTML = schemaData.columns.map(function (col) {
-      const pkBadge = col.isPrimaryKey ? '<span class="badge badge--pk">PK</span>' : '<span class="cell-muted">—</span>';
-      const fkBadge = col.isForeignKey ? '<span class="badge badge--fk">FK</span>' : '<span class="cell-muted">—</span>';
-      const nullableBadge = col.isNullable ? '<span class="badge badge--yes">Yes</span>' : '<span class="badge badge--no">No</span>';
+    schemaTbody.innerHTML = rows.map(function (entry) {
+      const column = entry.column;
+      const pkBadge = column.primary_key ? '<span class="badge badge--pk">PK</span>' : '<span class="cell-muted">—</span>';
+      const fkBadge = entry.isForeignKey ? '<span class="badge badge--fk">FK</span>' : '<span class="cell-muted">—</span>';
+      const nullableBadge = column.nullable ? '<span class="badge badge--yes">Yes</span>' : '<span class="badge badge--no">No</span>';
+
       return `<tr>
-        <td>${escapeHtml(col.tableName)}</td>
-        <td>${escapeHtml(col.columnName)}</td>
-        <td><code>${escapeHtml(col.dataType)}</code></td>
+        <td>${escapeHtml(entry.schema || '—')}</td>
+        <td>${escapeHtml(entry.table || '—')}</td>
+        <td>${escapeHtml(column.name || '—')}</td>
+        <td><code>${escapeHtml(column.data_type || '—')}</code></td>
         <td>${pkBadge}</td>
         <td>${fkBadge}</td>
         <td>${nullableBadge}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function populateRelationships(schemaDocument) {
+    if (!relationshipsTbody || !relationshipsEmpty) return;
+
+    const relationships = schemaDocument && schemaDocument.relationships ? schemaDocument.relationships : [];
+
+    if (relationships.length === 0) {
+      relationshipsTbody.innerHTML = '';
+      relationshipsEmpty.hidden = false;
+      relationshipsEmpty.textContent = 'No foreign-key relationships found.';
+      return;
+    }
+
+    relationshipsEmpty.hidden = true;
+    relationshipsTbody.innerHTML = relationships.map(function (relationship) {
+      const sourceTable = relationship.source_schema
+        ? relationship.source_schema + '.' + (relationship.source_table || '—')
+        : (relationship.source_table || '—');
+      const targetTable = relationship.target_table
+        ? (relationship.target_schema ? relationship.target_schema + '.' : '') + relationship.target_table
+        : '—';
+
+      return `<tr>
+        <td>${escapeHtml(sourceTable)}</td>
+        <td>${htmlNames(relationship.source_columns)}</td>
+        <td>${escapeHtml(targetTable)}</td>
+        <td>${htmlNames(relationship.target_columns)}</td>
+        <td>${escapeHtml(relationship.name || '—')}</td>
       </tr>`;
     }).join('');
   }
@@ -180,7 +396,13 @@
     if (detailPort) detailPort.textContent = config.port ? String(config.port) : '—';
     if (detailDbName) detailDbName.textContent = config.database || '—';
     if (detailUsername) detailUsername.textContent = config.username || '—';
-    if (detailSsl) detailSsl.textContent = config.ssl ? 'Enabled' : 'Disabled';
+    if (detailSsl) detailSsl.textContent = sslModeLabel(config.sslMode, config.ssl);
+  }
+
+  function sslModeLabel(mode, enabled) {
+    if (!mode) return enabled ? 'Enabled' : 'Disabled';
+    if (mode === 'disable') return 'Disabled (disable)';
+    return 'Enabled (' + mode + ')';
   }
 
   function formatTimestamp(timestamp) {
@@ -207,7 +429,26 @@
     return div.innerHTML;
   }
 
-  function openModal() {
+  function sslEnabled(mode) {
+    return mode !== 'disable' && mode !== 'allow';
+  }
+
+  function openModal(mode) {
+    modalMode = mode === 'edit' && currentConnection ? 'edit' : 'create';
+    resetModal();
+
+    if (modalMode === 'edit') {
+      modalTitle.textContent = 'Edit Connection';
+      modalSubtitle.textContent = 'Change the connection details. Leave the password empty to keep the saved one.';
+      dbPasswordInput.placeholder = 'Leave empty to keep the saved password';
+      document.getElementById('conn-name').value = currentConnection.name;
+      document.getElementById('db-host').value = currentConnection.host;
+      document.getElementById('db-port').value = currentConnection.port;
+      document.getElementById('db-name').value = currentConnection.database_name;
+      document.getElementById('db-username').value = currentConnection.username;
+      sslCheckbox.checked = sslEnabled(currentConnection.ssl_mode);
+    }
+
     connectModal.hidden = false;
     modalOverlay.setAttribute('aria-hidden', 'false');
     connectModal.setAttribute('aria-hidden', 'false');
@@ -219,6 +460,7 @@
   }
 
   function closeModal() {
+    submitToken += 1;
     connectModal.hidden = true;
     modalOverlay.setAttribute('aria-hidden', 'true');
     connectModal.setAttribute('aria-hidden', 'true');
@@ -236,6 +478,11 @@
     if (dbHostField) dbHostField.classList.remove('is-failed');
     modalForm.reset();
     clearAllErrors();
+    modalTitle.textContent = 'Connect Database';
+    modalSubtitle.textContent = 'Enter your PostgreSQL details. The connection is tested before it is saved, and the password is stored encrypted.';
+    dbPasswordInput.placeholder = 'Enter database password';
+    modalTestAgain.disabled = false;
+    modalTestAgainLabel.textContent = 'Test Connection';
     dbPasswordInput.type = 'password';
     dbPasswordToggle.setAttribute('aria-pressed', 'false');
     dbPasswordToggle.setAttribute('aria-label', 'Show password');
@@ -352,7 +599,7 @@
     }
 
     const password = document.getElementById('db-password').value;
-    if (!password) {
+    if (!password && modalMode !== 'edit') {
       setFieldError('db-password', 'Please enter a password.');
       isValid = false;
       firstInvalid = firstInvalid || 'db-password';
@@ -370,7 +617,7 @@
 
   function showConnectionError(errorMessage, failedFieldId) {
     modalError.hidden = false;
-    modalFooter.hidden = true;
+    modalFooter.hidden = false;
     modalFooterSubmitting.hidden = true;
     if (errorAlertDetail) errorAlertDetail.textContent = errorMessage || 'Unknown connection error.';
     if (failedFieldId && dbHostField) {
@@ -395,90 +642,453 @@
     dbPasswordInput.focus();
   }
 
+  function toConfig(connection) {
+    return {
+      name: connection.name,
+      type: connection.db_type,
+      host: connection.host,
+      port: connection.port,
+      database: connection.database_name,
+      username: connection.username,
+      ssl: sslEnabled(connection.ssl_mode),
+      sslMode: connection.ssl_mode,
+      lastTestedAt: connection.last_tested_at
+    };
+  }
+
+  function showConnection(connection) {
+    currentConnection = connection;
+    showConnectedState(toConfig(connection));
+  }
+
+  function sslModeFromForm() {
+    const checked = sslCheckbox.checked;
+    // Keep an advanced mode (for example verify-full) unless the checkbox was changed
+    if (modalMode === 'edit' && currentConnection && sslEnabled(currentConnection.ssl_mode) === checked) {
+      return currentConnection.ssl_mode;
+    }
+    return checked ? 'require' : 'disable';
+  }
+
+  function formDetails() {
+    const details = {
+      host: document.getElementById('db-host').value.trim(),
+      port: parseInt(document.getElementById('db-port').value, 10),
+      database_name: document.getElementById('db-name').value.trim(),
+      username: document.getElementById('db-username').value.trim(),
+      ssl_mode: sslModeFromForm()
+    };
+    const password = dbPasswordInput.value;
+    if (password) details.password = password;
+    return details;
+  }
+
+  function setProgress(step, finished) {
+    progressSteps.querySelectorAll('.progress-step').forEach(function (element) {
+      const number = Number(element.dataset.step);
+      element.classList.toggle('progress-step--complete', finished ? number <= 2 : number < step);
+      element.classList.toggle('progress-step--active', !finished && number === step);
+    });
+    const width = finished ? 100 : step === 1 ? 45 : 80;
+    progressBarFill.style.width = width + '%';
+    progressBarFill.parentElement.setAttribute('aria-valuenow', String(width));
+    progressStatus.textContent = finished ? 'Connected' : step === 1 ? 'Testing the connection...' : 'Saving...';
+  }
+
+  function showServerFieldErrors(error) {
+    let shown = false;
+    Object.keys(error.fields || {}).forEach(function (name) {
+      if (SERVER_FIELD_IDS[name]) {
+        setFieldError(SERVER_FIELD_IDS[name], error.fields[name]);
+        shown = true;
+      }
+    });
+    return shown;
+  }
+
   function handleModalSubmit(event) {
     event.preventDefault();
+
+    if (!activeCompany) {
+      notify('Create a company first.', 'info');
+      return;
+    }
 
     if (!validateForm()) return;
 
     hideConnectionError();
 
+    const token = ++submitToken;
+    const companyId = activeCompany.id;
+    const payload = formDetails();
+    payload.name = document.getElementById('conn-name').value.trim();
+    payload.db_type = document.getElementById('db-type').value;
+
     modalForm.hidden = true;
     modalFooter.hidden = true;
     modalFooterSubmitting.hidden = false;
     modalProgress.hidden = false;
+    setProgress(1);
 
-    setTimeout(function () {
+    api.put('/companies/' + encodeURIComponent(companyId) + '/database', payload).then(function (connection) {
+      if (token !== submitToken) {
+        // The dialog was closed while saving: just show the saved state
+        return loadConnection();
+      }
+      setProgress(2, true);
+      const wasEdit = modalMode === 'edit';
+      showConnection(connection);
+      closeModal();
+      notify(wasEdit ? 'Connection updated.' : 'Database connected.', 'success');
+      loadStoredSchema(companyId);
+    }).catch(function (error) {
+      if (token !== submitToken) return;
+
       modalProgress.hidden = true;
       modalFooterSubmitting.hidden = true;
       modalFooter.hidden = false;
       modalForm.hidden = false;
 
-      var previewConfig = {
-        name: document.getElementById('conn-name').value.trim(),
-        type: document.getElementById('db-type').value,
-        host: document.getElementById('db-host').value.trim(),
-        port: document.getElementById('db-port').value.trim(),
-        database: document.getElementById('db-name').value.trim(),
-        username: document.getElementById('db-username').value.trim(),
-        ssl: document.getElementById('db-ssl').checked
-      };
-
-      showConnectedState(previewConfig, { tables: [], columns: [] });
-      closeModal();
-    }, 1000);
+      if (!showServerFieldErrors(error)) {
+        showConnectionError(error.message, 'db-host');
+      }
+    });
   }
 
   function handleTestAgain() {
-    alert('Connection testing is not available yet. Backend integration is required.');
+    if (!activeCompany) return;
+    if (!validateForm()) return;
+
+    hideConnectionError();
+    modalTestAgain.disabled = true;
+    modalTestAgainLabel.textContent = 'Testing...';
+
+    api.post('/companies/' + encodeURIComponent(activeCompany.id) + '/database/test', formDetails()).then(function (result) {
+      if (result.success) {
+        notify('Connection successful' + (result.server_version ? ' (' + result.server_version.split(' on ')[0] + ')' : '') + '.', 'success');
+      } else {
+        showConnectionError(result.message, 'db-host');
+      }
+    }).catch(function (error) {
+      if (!showServerFieldErrors(error)) showConnectionError(error.message, 'db-host');
+    }).then(function () {
+      modalTestAgain.disabled = false;
+      modalTestAgainLabel.textContent = 'Test Connection';
+    });
   }
 
   function handleRetryConnection() {
-    alert('Retry connection is not available yet. Backend integration is required.');
+    if (typeof modalForm.requestSubmit === 'function') modalForm.requestSubmit();
+    else modalForm.dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+
+  function handleEditClick() {
+    openModal('edit');
+  }
+
+  function handleTestSavedClick() {
+    if (!isConnected || !activeCompany) return;
+
+    const label = testDbBtn.querySelector('span');
+    testDbBtn.disabled = true;
+    label.textContent = 'Testing...';
+
+    api.post('/companies/' + encodeURIComponent(activeCompany.id) + '/database/test', {}).then(function (result) {
+      notify(result.success ? 'Connection successful.' : result.message, result.success ? 'success' : 'error');
+      return loadConnection();
+    }).catch(function (error) {
+      notify(error.message, 'error');
+    }).then(function () {
+      testDbBtn.disabled = false;
+      label.textContent = 'Test Connection';
+    });
   }
 
   function handleDisconnectClick() {
-    if (!isConnected) return;
+    if (!isConnected || !activeCompany) return;
 
-    const confirmed = window.confirm('Disconnect from the database? This action cannot be undone.');
+    const confirmed = window.confirm('Remove the saved database connection for "' + activeCompany.name + '"? You can connect again at any time.');
     if (!confirmed) return;
 
-    const originalHTML = disconnectDbBtn.innerHTML;
+    const label = disconnectDbBtn.querySelector('span');
     disconnectDbBtn.disabled = true;
-    disconnectDbBtn.innerHTML = `
-      <svg class="btn-icon" style="animation: spin 1s linear infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M23 4v6h-6"/>
-        <path d="M1 20v-6h6"/>
-        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-      </svg>
-      <span>Disconnecting...</span>
-    `;
+    label.textContent = 'Disconnecting...';
 
-    setTimeout(function () {
-      disconnectDbBtn.innerHTML = originalHTML;
+    api.del('/companies/' + encodeURIComponent(activeCompany.id) + '/database').then(function () {
+      currentConnection = null;
+      showDisconnectedState();
+      notify('Database disconnected.', 'success');
+    }).catch(function (error) {
+      notify(error.message, 'error');
+    }).then(function () {
       disconnectDbBtn.disabled = false;
-      alert('Disconnect is not available yet. Backend integration is required.');
-    }, 1000);
+      label.textContent = 'Disconnect';
+    });
+  }
+
+  function schemaPath(companyId) {
+    return '/companies/' + encodeURIComponent(companyId) + '/database';
+  }
+
+  function isSchemaRequestCurrent(token, companyId) {
+    return token === schemaRequestToken && isConnected && activeCompany && activeCompany.id === companyId;
+  }
+
+  function describeSchemaChanges(changes) {
+    if (!changes) return '';
+    const parts = [];
+    if (changes.tables_added) parts.push(changes.tables_added + ' table' + (changes.tables_added === 1 ? '' : 's') + ' added');
+    if (changes.tables_removed) parts.push(changes.tables_removed + ' table' + (changes.tables_removed === 1 ? '' : 's') + ' removed');
+    if (changes.tables_changed) parts.push(changes.tables_changed + ' table' + (changes.tables_changed === 1 ? '' : 's') + ' changed');
+    if (changes.columns_added) parts.push(changes.columns_added + ' column' + (changes.columns_added === 1 ? '' : 's') + ' added');
+    if (changes.columns_removed) parts.push(changes.columns_removed + ' column' + (changes.columns_removed === 1 ? '' : 's') + ' removed');
+    if (changes.relationships_added) parts.push(changes.relationships_added + ' relationship' + (changes.relationships_added === 1 ? '' : 's') + ' added');
+    if (changes.relationships_removed) parts.push(changes.relationships_removed + ' relationship' + (changes.relationships_removed === 1 ? '' : 's') + ' removed');
+    if (changes.indexes_added) parts.push(changes.indexes_added + ' index' + (changes.indexes_added === 1 ? '' : 'es') + ' added');
+    if (changes.indexes_removed) parts.push(changes.indexes_removed + ' index' + (changes.indexes_removed === 1 ? '' : 'es') + ' removed');
+    return parts.length ? ' ' + parts.join(', ') + '.' : '';
+  }
+
+  function showSchemaError(error) {
+    if (!error || error.status === 401) return;
+    const message = error.message || 'The schema operation failed. Please try again.';
+    setSchemaStatus(message, 'error');
+    notify(message, 'error');
+  }
+
+  function loadStoredSchema(companyId) {
+    const token = ++schemaRequestToken;
+    setSchemaBusy(true);
+    setSchemaStatus('Loading saved schema metadata...', 'loading');
+
+    return api.get(schemaPath(companyId) + '/schema/summary').then(function () {
+      if (!isSchemaRequestCurrent(token, companyId)) return null;
+
+      return api.get(schemaPath(companyId) + '/schema').then(function (schemaDocument) {
+        if (!isSchemaRequestCurrent(token, companyId)) return;
+        renderSchema(schemaDocument, { mode: 'stored' });
+        setSchemaStatus('', '');
+      });
+    }).catch(function (error) {
+      if (!isSchemaRequestCurrent(token, companyId)) return;
+      if (error.status === 401) return;
+
+      if (error.status === 404) {
+        resetSchemaDisplay('No schema metadata has been saved for this connection yet. Use Fetch Schema to inspect it.');
+        setSchemaStatus('No schema metadata has been saved yet. Fetch it to explore tables and relationships.', 'info');
+        return;
+      }
+
+      resetSchemaDisplay('Schema metadata could not be loaded.');
+      setSchemaStatus(error.message || 'Schema metadata could not be loaded.', 'error');
+    }).then(function () {
+      if (token === schemaRequestToken) setSchemaBusy(false);
+    });
+  }
+
+  function handleFetchSchemaClick() {
+    if (!isConnected || !activeCompany || schemaBusy) return;
+
+    const companyId = activeCompany.id;
+    const token = ++schemaRequestToken;
+
+    setSchemaBusy(true, 'fetch');
+    setSchemaStatus('Fetching schema metadata from the connected database...', 'loading');
+
+    api.post(schemaPath(companyId) + '/schema/introspect').then(function (schemaDocument) {
+      if (!isSchemaRequestCurrent(token, companyId)) return;
+
+      renderSchema(schemaDocument, { mode: 'preview' });
+      setSchemaStatus('Schema preview loaded. Use Refresh Schema to save this snapshot.', 'warning');
+      notify('Schema fetched. Preview only until you refresh it.', 'success');
+    }).catch(function (error) {
+      if (!isSchemaRequestCurrent(token, companyId)) return;
+      showSchemaError(error);
+    }).then(function () {
+      if (token === schemaRequestToken) setSchemaBusy(false);
+    });
   }
 
   function handleRefreshSchemaClick() {
-    if (!isConnected) return;
+    if (!isConnected || !activeCompany || schemaBusy) return;
 
-    const originalHTML = refreshSchemaBtn.innerHTML;
-    refreshSchemaBtn.disabled = true;
-    refreshSchemaBtn.innerHTML = `
-      <svg class="btn-icon" style="animation: spin 1s linear infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M23 4v6h-6"/>
-        <path d="M1 20v-6h6"/>
-        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-      </svg>
-      <span>Refreshing...</span>
-    `;
+    const companyId = activeCompany.id;
+    const token = ++schemaRequestToken;
 
-    setTimeout(function () {
-      refreshSchemaBtn.innerHTML = originalHTML;
-      refreshSchemaBtn.disabled = false;
-      alert('Schema refresh is not available yet. Backend integration is required.');
-    }, 1500);
+    setSchemaBusy(true, 'refresh');
+    setSchemaStatus('Refreshing schema metadata from the connected database...', 'loading');
+
+    api.post(schemaPath(companyId) + '/schema/refresh').then(function (result) {
+      if (!isSchemaRequestCurrent(token, companyId)) return null;
+
+      return api.get(schemaPath(companyId) + '/schema').then(function (schemaDocument) {
+        if (!isSchemaRequestCurrent(token, companyId)) return;
+
+        renderSchema(schemaDocument, { mode: 'stored' });
+        const savedMessage = result && result.status === 'unchanged'
+          ? 'Schema refreshed. No changes were detected.'
+          : 'Schema refreshed and saved.';
+        const version = result && result.schema_version ? result.schema_version : schemaDocument.schema_version;
+        setSchemaStatus(
+          savedMessage + (version ? ' Version ' + version + '.' : '') + describeSchemaChanges(result && result.changes),
+          'success'
+        );
+        notify(savedMessage, 'success');
+      });
+    }).catch(function (error) {
+      if (!isSchemaRequestCurrent(token, companyId)) return;
+      showSchemaError(error);
+    }).then(function () {
+      if (token === schemaRequestToken) setSchemaBusy(false);
+    });
+  }
+
+  // ---------- companies ----------
+
+  function renderCompanies() {
+    companySelect.innerHTML = '';
+
+    companies.forEach(function (company) {
+      const option = document.createElement('option');
+      option.value = company.id;
+      option.textContent = company.name;
+      companySelect.appendChild(option);
+    });
+
+    const hasCompany = companies.length > 0;
+
+    if (!hasCompany) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'No company yet';
+      companySelect.appendChild(option);
+    } else {
+      companySelect.value = activeCompany.id;
+    }
+
+    companySelect.disabled = !hasCompany;
+    companyRenameBtn.disabled = !hasCompany;
+    companyDeleteBtn.disabled = !hasCompany;
+    connectDbBtn.disabled = !hasCompany;
+    companyBar.classList.toggle('is-empty', !hasCompany);
+    companyHint.textContent = hasCompany
+      ? 'Each company has its own database connection.'
+      : 'Create your first company, then connect its database.';
+  }
+
+  function loadConnection() {
+    if (!activeCompany) {
+      currentConnection = null;
+      showDisconnectedState();
+      return Promise.resolve();
+    }
+
+    const companyId = activeCompany.id;
+
+    return api.get('/companies/' + encodeURIComponent(companyId) + '/database').then(function (connection) {
+      if (!activeCompany || activeCompany.id !== companyId) return;
+      showConnection(connection);
+      return loadStoredSchema(companyId);
+    }).catch(function (error) {
+      if (!activeCompany || activeCompany.id !== companyId) return;
+      if (error.status === 404) {
+        currentConnection = null;
+        showDisconnectedState();
+      } else {
+        notify(error.message, 'error');
+      }
+    });
+  }
+
+  function loadCompanies(preferredId) {
+    return session.loadCompanies(true).then(function (list) {
+      companies = list;
+      if (preferredId) session.setActiveCompanyId(preferredId);
+      activeCompany = session.pickActiveCompany(companies);
+      renderCompanies();
+      return loadConnection();
+    }).catch(function (error) {
+      notify(error.message, 'error');
+    });
+  }
+
+  function openCompanyModal(mode) {
+    companyModalMode = mode;
+    companyModalTitle.textContent = mode === 'rename' ? 'Rename company' : 'New company';
+    companyNameInput.value = mode === 'rename' && activeCompany ? activeCompany.name : '';
+    setCompanyError('');
+    companyModal.hidden = false;
+    companyModal.setAttribute('aria-hidden', 'false');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { companyNameInput.focus(); companyNameInput.select(); }, 100);
+  }
+
+  function closeCompanyModal() {
+    companyModal.hidden = true;
+    companyModal.setAttribute('aria-hidden', 'true');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function setCompanyError(message) {
+    document.getElementById('company-name-field').classList.toggle('is-invalid', !!message);
+    document.getElementById('company-name-error').textContent = message || '';
+  }
+
+  function handleCompanySubmit(event) {
+    event.preventDefault();
+
+    const name = companyNameInput.value.trim();
+
+    if (name.length < 2) {
+      setCompanyError('Company name must be at least 2 characters.');
+      companyNameInput.focus();
+      return;
+    }
+
+    setCompanyError('');
+    companyModalSubmit.disabled = true;
+
+    const request = companyModalMode === 'rename'
+      ? api.put('/companies/' + encodeURIComponent(activeCompany.id), { name: name })
+      : api.post('/companies/', { name: name });
+
+    request.then(function (company) {
+      closeCompanyModal();
+      notify(companyModalMode === 'rename' ? 'Company renamed.' : 'Company created.', 'success');
+      return loadCompanies(company.id);
+    }).catch(function (error) {
+      setCompanyError((error.fields && error.fields.name) || error.message);
+    }).then(function () {
+      companyModalSubmit.disabled = false;
+    });
+  }
+
+  function handleCompanyDelete() {
+    if (!activeCompany) return;
+
+    const confirmed = window.confirm('Delete the company "' + activeCompany.name + '"? Its saved database connection will be removed too. This cannot be undone.');
+    if (!confirmed) return;
+
+    companyDeleteBtn.disabled = true;
+
+    api.del('/companies/' + encodeURIComponent(activeCompany.id)).then(function () {
+      session.setActiveCompanyId('');
+      notify('Company deleted.', 'success');
+      return loadCompanies();
+    }).catch(function (error) {
+      notify(error.message, 'error');
+      companyDeleteBtn.disabled = false;
+    });
+  }
+
+  function handleCompanyChange() {
+    session.setActiveCompanyId(companySelect.value);
+    activeCompany = session.pickActiveCompany(companies);
+    currentConnection = null;
+    showDisconnectedState();
+    loadConnection();
   }
 
   function closeSidebar() {
@@ -520,6 +1130,7 @@
       closeSidebar();
       closeProfileDropdown();
       if (!connectModal.hidden) closeModal();
+      if (!companyModal.hidden) closeCompanyModal();
     }
   }
 
@@ -537,11 +1148,14 @@
   }
 
   function init() {
-    connectDbBtn.addEventListener('click', openModal);
+    connectDbBtn.addEventListener('click', function () { openModal('create'); });
     modalClose.addEventListener('click', closeModal);
     modalCancel.addEventListener('click', closeModal);
     if (modalCancelSubmitting) modalCancelSubmitting.addEventListener('click', closeModal);
-    modalOverlay.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', function () {
+      if (!connectModal.hidden) closeModal();
+      if (!companyModal.hidden) closeCompanyModal();
+    });
     modalForm.addEventListener('submit', handleModalSubmit);
     modalTestAgain.addEventListener('click', handleTestAgain);
     modalRetry.addEventListener('click', handleRetryConnection);
@@ -575,6 +1189,17 @@
     });
 
     disconnectDbBtn.addEventListener('click', handleDisconnectClick);
+    editDbBtn.addEventListener('click', handleEditClick);
+    testDbBtn.addEventListener('click', handleTestSavedClick);
+
+    companySelect.addEventListener('change', handleCompanyChange);
+    companyNewBtn.addEventListener('click', function () { openCompanyModal('create'); });
+    companyRenameBtn.addEventListener('click', function () { openCompanyModal('rename'); });
+    companyDeleteBtn.addEventListener('click', handleCompanyDelete);
+    companyForm.addEventListener('submit', handleCompanySubmit);
+    companyModalClose.addEventListener('click', closeCompanyModal);
+    companyModalCancel.addEventListener('click', closeCompanyModal);
+    fetchSchemaBtn.addEventListener('click', handleFetchSchemaClick);
     refreshSchemaBtn.addEventListener('click', handleRefreshSchemaClick);
 
     profileDropdown.addEventListener('click', handleProfileAction);
@@ -595,6 +1220,10 @@
 
     updateRecentChats();
     showDisconnectedState();
+    connectDbBtn.disabled = true;
+
+    // The page is shown only after the session is confirmed; then load real data
+    session.whenReady().then(function () { return loadCompanies(); });
   }
 
   if (document.readyState === 'loading') {

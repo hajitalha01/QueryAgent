@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features | QueryAgent</title>
+  <meta name="description" content="Everything QueryAgent offers: chat, database connection, dashboards, AI assistant, See Data and privacy controls.">
+  <link rel="icon" type="image/svg+xml" href="../frontend/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/mockups.css">
+  <link rel="stylesheet" href="css/features.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a>
+      <nav class="nav__links" aria-label="Main"><a href="index.html">Home</a><a href="features.html" class="is-active">Features</a><a href="how-it-works.html">How It Works</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></nav>
+      <div class="nav__actions">
+        <a href="../frontend/pages/login.html" class="btn btn--outline">Login</a>
+        <a href="../frontend/pages/signup.html" class="btn btn--primary">Get Started</a>
+      </div>
+      <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="page-head"><div class="container"><h1>Everything you need to get answers from your data</h1><p class="lead">From a quick question to a full dashboard, in one place.</p></div></section>
+    <div class="container">
+      <section class="frow" id="chat">
+        <div class="frow__text"><h2>Chat</h2><p class="lead">Ask a question in plain language. QueryAgent reads your database and replies with a clear answer.</p><ul class="ticks"><li>Plain-language questions</li><li>Clear, short answers</li><li>Earlier questions saved as recent chats</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="mock"><div class="mock__side"><div class="on">New chat</div><div>Dashboards</div><div>Database</div><div>Settings</div><div>Help</div></div><div class="mock__main" >
+<div class="msg msg--user" >Which city had the highest sales this month?</div>
+<div class="msg msg--ai" >Lahore had the highest sales this month at Rs. 4.2M, up 12% from last month.<a>See Data</a></div>
+<div class="mock__input">Ask a question about your data...<b></b></div></div></div></div></div>
+      </section>
+      <section class="frow frow--rev" id="database">
+        <div class="frow__text"><h2>Database connection</h2><p class="lead">Connect your PostgreSQL database and see the connection status at any time.</p><ul class="ticks"><li>Connecting and Connected states</li><li>Clear message if something fails</li><li>Your data stays in your database</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="pane"><h3>Database connection</h3><div class="field"><label>Host</label><div>db.company.com</div></div><div class="field"><label>Database name</label><div>sales_db</div></div><div><span class="pill pill--ok">Connected</span></div></div></div></div>
+      </section>
+      <section class="frow" id="dashboard">
+        <div class="frow__text"><h2>Dashboard templates</h2><p class="lead">Choose one of 8 templates and QueryAgent builds the dashboard for you.</p><ul class="ticks"><li>Executive Overview, Sales Analytics, Financial Performance and more</li><li>Ready to use in moments</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="pane"><h3>Choose a template</h3><div class="tpls"><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Executive Overview</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Sales Analytics</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Financial Performance</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Customer Growth</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Marketing Campaigns</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Operations Efficiency</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Product Performance</div><div class="tpl"><div class="bars"><i style="height:50%"></i><i class="t" style="height:85%"></i><i style="height:65%"></i></div>Customer Retention</div></div></div></div></div>
+      </section>
+      <section class="frow frow--rev" id="ai">
+        <div class="frow__text"><h2>AI assistant</h2><p class="lead">Ask questions about your dashboard while you look at it.</p><ul class="ticks"><li>Ask about any chart or number</li><li>Get the answer next to the data</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="mock"><div class="mock__side"><div>New chat</div><div class="on">Dashboards</div><div>Database</div><div>Settings</div><div>Help</div></div><div class="mock__main">
+<div class="kpis"><div class="kpi">Revenue<strong>Rs. 4.2M</strong></div><div class="kpi">Orders<strong>1,284</strong></div><div class="kpi">Customers<strong>356</strong></div></div>
+<div class="bars"><i style="height:45%"></i><i style="height:60%"></i><i class="t" style="height:80%"></i><i style="height:55%"></i><i style="height:70%"></i><i class="t" style="height:95%"></i><i style="height:65%"></i><i style="height:85%"></i></div>
+<div class="msg msg--ai" style="max-width:100%">AI Assistant: Revenue is up 12%. Want it by city?</div></div></div></div></div>
+      </section>
+      <section class="frow" id="see">
+        <div class="frow__text"><h2>See Data</h2><p class="lead">Open the table behind any answer when you want to check it.</p><ul class="ticks"><li>Check where an answer comes from</li><li>Shown only if permission allows</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="pane"><div class="msg msg--ai" style="max-width:100%">Top 3 products by revenue.</div><table class="tbl"><tr><th>Product</th><th>Units</th><th>Revenue</th></tr><tr><td>Basmati Rice 5kg</td><td>820</td><td>Rs. 1.2M</td></tr><tr><td>Cooking Oil 3L</td><td>640</td><td>Rs. 910K</td></tr><tr><td>Tea Pack 500g</td><td>590</td><td>Rs. 780K</td></tr></table></div></div></div>
+      </section>
+      <section class="frow frow--rev" id="privacy">
+        <div class="frow__text"><h2>Privacy & permissions</h2><p class="lead">Decide who can view raw data, see data tables and download data.</p><ul class="ticks"><li>Raw data viewing control</li><li>Download control</li><li>Enforced on the server</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="pane"><h3>Data Privacy &amp; Permissions</h3><table class="tbl"><tr><td>View raw data</td><td><span class="pill pill--off">Blocked</span></td></tr><tr><td>See Data table</td><td><span class="pill pill--ok">Allowed</span></td></tr><tr><td>Download data</td><td><span class="pill pill--off">Blocked</span></td></tr></table></div></div></div>
+      </section>
+      <section class="frow" id="help">
+        <div class="frow__text"><h2>Help</h2><p class="lead">Get help from the AI Help Assistant by typing or speaking.</p><ul class="ticks"><li>Text and voice</li><li>Step-by-step guidance</li></ul></div>
+        <div class="frow__visual"><div class="win"><div class="win__bar"><i></i><i></i><i></i></div><div class="pane"><h3>AI Help Assistant</h3><div class="msg msg--user">How do I connect my database?</div><div class="msg msg--ai">Open the Database page, enter your host and database name, then select Connect.</div><div class="mock__input" style="margin-top:auto">Type or speak...<b style="background:var(--teal)"></b></div></div></div></div>
+      </section>
+    </div>
+    <section class="section"><div class="container"><div class="cta"><h2>Ready to ask your first question?</h2><p>Create your account and connect your database.</p><a href="../frontend/pages/signup.html" class="btn btn--white btn--lg">Get Started</a></div></div></section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div><a href="index.html" class="brand"><span class="brand__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/></svg></span>QueryAgent</a><p>Ask your database questions in plain language and get clear answers.</p></div>
+        <div><h4>Pages</h4><ul><li><a href="index.html">Home</a></li><li><a href="features.html">Features</a></li><li><a href="how-it-works.html">How It Works</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="../frontend/pages/login.html">Login</a></li></ul></div>
+        <div><h4>Contact</h4><ul><li>queryagent.fyp@gmail.com</li><li>Sir Syed CASE Institute of Technology</li></ul></div>
+      </div>
+      <div class="footer__bottom">© <span id="year">2026</span> QueryAgent. Final Year Project, Department of Computer Science.</div>
+    </div>
+  </footer>
+  <script src="js/common.js"></script>
+  <script src="js/features.js"></script>
+</body>
+</html>
