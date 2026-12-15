@@ -21,6 +21,7 @@ from app.services.customer_database_service import (
     CustomerDatabaseConnectionError,
     build_metadata_engine
 )
+from app.services.schema_file_storage import update_schema_file
 from app.services.schema_introspection_service import (
     SchemaIntrospectionError,
     fingerprint_schema,
@@ -289,6 +290,17 @@ def refresh_schema(
         # The commit already succeeded. A refresh failure must not report the
         # snapshot as unsaved or tempt callers to roll back committed data.
         logger.info("Customer schema metadata refresh failed after commit")
+
+    # The JSONB snapshot is committed and is the source of truth. Now mirror
+    # it into the connection's derived JSON file. A file failure is logged
+    # by the storage service and must never fail this committed refresh;
+    # the next refresh regenerates the file from the snapshot.
+    try:
+        update_schema_file(connection, snapshot)
+    except Exception:  # logging inside update_schema_file normally handles this
+        logger.exception(
+            "Failed to update schema JSON file for connection %s", connection.id
+        )
 
     return SchemaRefreshResult(
         snapshot=snapshot,

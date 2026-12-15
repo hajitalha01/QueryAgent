@@ -59,6 +59,12 @@ from app.services.db_connection_service import (
     ConnectionTestError,
     test_postgres_connection
 )
+from app.services.schema_file_storage import (
+    delete_schema_file,
+    ensure_initial_schema_file,
+    reset_schema_file,
+    write_initial_schema_file
+)
 from app.services.schema_introspection_service import (
     SchemaIntrospectionError,
     summarize_schema
@@ -257,6 +263,8 @@ def save_database_connection(
         )
     )
 
+    created_connection = connection is None
+
     if connection is None:
         connection = DatabaseConnection(company_id=company.id)
         db.add(connection)
@@ -295,6 +303,18 @@ def save_database_connection(
 
     db.refresh(connection)
 
+    # The connection (and any snapshot removal above) is committed. Now
+    # maintain the derived per-connection JSON file: create it for a new
+    # connection, reset it when the target database changed, otherwise
+    # create it if this pre-existing connection has no file yet. File
+    # failures are logged by the storage service and never fail the save.
+    if created_connection:
+        write_initial_schema_file(connection)
+    elif target_changed:
+        reset_schema_file(connection)
+    else:
+        ensure_initial_schema_file(connection)
+
     return _to_response(connection)
 
 
@@ -311,8 +331,14 @@ def delete_database_connection(
             detail="No database is connected to this company"
         )
 
+    connection_id = connection.id
+
     db.delete(connection)
     db.commit()
+
+    # The deletion is committed (the JSONB snapshot cascaded with it);
+    # only now remove the derived JSON file for this connection.
+    delete_schema_file(connection_id)
 
     return MessageResponse(message="Database connection removed")
 

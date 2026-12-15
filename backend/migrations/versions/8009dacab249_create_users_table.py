@@ -1,7 +1,7 @@
 """create users table
 
 Revision ID: 8009dacab249
-Revises:
+Revises: 
 Create Date: 2026-12-08 22:26:36.054609
 
 """

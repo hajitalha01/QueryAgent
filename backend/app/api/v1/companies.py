@@ -7,7 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models.company import Company
+from app.models.database_connection import DatabaseConnection
 from app.models.user import User
+from app.services.schema_file_storage import delete_schema_file
 from app.schemas.company import (
     CompanyCreate,
     CompanyUpdate,
@@ -151,7 +153,23 @@ def delete_company(
             detail="Company not found"
         )
 
+    # Capture the company's connection ids before deletion: the database
+    # cascades to their connections/snapshots, and the derived JSON files
+    # must be removed afterwards using these ids.
+    connection_ids = list(
+        db.scalars(
+            select(DatabaseConnection.id).where(
+                DatabaseConnection.company_id == company.id
+            )
+        ).all()
+    )
+
     db.delete(company)
     db.commit()
+
+    # Deletion is committed; now remove each connection's JSON file.
+    # File failures are logged by the storage service and never fail here.
+    for connection_id in connection_ids:
+        delete_schema_file(connection_id)
 
     return {"message": "Company deleted successfully"}

@@ -89,6 +89,12 @@ class Settings(BaseSettings):
     DB_SCHEMA_MAX_COLUMNS: int = Field(default=20000, ge=1, le=100000)
     DB_SCHEMA_TIMEOUT_SECONDS: int = Field(default=30, ge=1, le=120)
 
+    # Directory for derived per-connection schema JSON files (one file per
+    # customer database connection). Empty/unset = backend/schema_storage/.
+    # The PostgreSQL JSONB snapshot remains the source of truth; these files
+    # are regenerable copies written only after the database commits.
+    SCHEMA_FILE_STORAGE_DIR: str | None = None
+
     # Insecure SSL modes (disable/allow/prefer) are always refused in
     # production. In development they require this explicit opt-in.
     DB_ALLOW_INSECURE_SSL: bool = False
@@ -129,6 +135,14 @@ class Settings(BaseSettings):
     @property
     def smtp_configured(self) -> bool:
         return bool(self.SMTP_HOST and self.SMTP_FROM_EMAIL)
+
+    @property
+    def schema_storage_dir(self) -> Path:
+        raw = (self.SCHEMA_FILE_STORAGE_DIR or "").strip()
+        if not raw:
+            return BASE_DIR / "schema_storage"
+        configured = Path(raw).expanduser()
+        return configured if configured.is_absolute() else BASE_DIR / configured
 
     @model_validator(mode="after")
     def _validate_security_settings(self) -> "Settings":

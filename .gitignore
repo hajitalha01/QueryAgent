@@ -20,3 +20,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Generated per-connection schema JSON files (derived copies of the
+# database_schema_snapshots JSONB rows; never commit customer schema data)
+backend/schema_storage/*
+!backend/schema_storage/.gitkeep

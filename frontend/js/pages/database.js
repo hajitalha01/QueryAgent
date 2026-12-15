@@ -28,8 +28,19 @@
   const schemaStatus = document.getElementById('schema-status');
   const schemaNames = document.getElementById('schema-names');
   const schemaLastRefreshed = document.getElementById('schema-last-refreshed');
-  const schemaPreviewBadge = document.getElementById('schema-preview-badge');
-  const tablesTbody = document.getElementById('tables-tbody');
+  const schemaPreviewBadge = document.getElementById('schema-preview-notice');
+  const tablesGrid = document.getElementById('tables-grid');
+  const statTablesSub = document.getElementById('stat-tables-sub');
+  const statColumnsSub = document.getElementById('stat-columns-sub');
+  const statLastConnectedSub = document.getElementById('stat-last-connected-sub');
+  const statSchemaSub = document.getElementById('stat-schema-sub');
+  const countTables = document.getElementById('count-tables');
+  const countColumns = document.getElementById('count-columns');
+  const countRelationships = document.getElementById('count-relationships');
+  const columnSearch = document.getElementById('column-search');
+  const columnTableFilter = document.getElementById('column-table-filter');
+  const columnCountNote = document.getElementById('column-count-note');
+  const detailSchemas = document.getElementById('detail-schemas');
   const tablesEmpty = document.getElementById('tables-empty');
   const schemaTbody = document.getElementById('schema-tbody');
   const schemaEmpty = document.getElementById('schema-empty');
@@ -108,6 +119,7 @@
   let submitToken = 0;
   let schemaRequestToken = 0;
   let schemaBusy = false;
+  let columnRows = [];
 
   function notify(message, type) {
     if (window.QA && window.QA.toast) window.QA.toast(message, type);
@@ -128,6 +140,8 @@
   function clearConnectedStateData() {
     resetSchemaDisplay();
     if (statLastConnected) statLastConnected.textContent = '—';
+    if (statLastConnectedSub) statLastConnectedSub.textContent = '';
+    if (detailSchemas) detailSchemas.textContent = '—';
     if (detailConnName) detailConnName.textContent = '—';
     if (detailDbType) detailDbType.textContent = '—';
     if (detailHost) detailHost.textContent = '—';
@@ -141,12 +155,23 @@
     if (statTables) statTables.textContent = '—';
     if (statColumns) statColumns.textContent = '—';
     if (statSchemaVersion) statSchemaVersion.textContent = '—';
+    if (statTablesSub) statTablesSub.textContent = '';
+    if (statColumnsSub) statColumnsSub.textContent = '';
+    if (statSchemaSub) statSchemaSub.textContent = '';
     if (schemaNames) schemaNames.textContent = '—';
+    if (detailSchemas) detailSchemas.textContent = '—';
     if (schemaLastRefreshed) schemaLastRefreshed.textContent = '—';
     if (schemaPreviewBadge) schemaPreviewBadge.hidden = true;
-    if (tablesTbody) tablesTbody.innerHTML = '';
+    if (tablesGrid) tablesGrid.innerHTML = '';
     if (schemaTbody) schemaTbody.innerHTML = '';
     if (relationshipsTbody) relationshipsTbody.innerHTML = '';
+    columnRows = [];
+    if (countTables) countTables.textContent = '0';
+    if (countColumns) countColumns.textContent = '0';
+    if (countRelationships) countRelationships.textContent = '0';
+    if (columnCountNote) columnCountNote.textContent = '0 columns';
+    if (columnSearch) columnSearch.value = '';
+    if (columnTableFilter) columnTableFilter.innerHTML = '<option value="">All tables</option>';
     if (tablesEmpty) {
       tablesEmpty.hidden = false;
       tablesEmpty.textContent = tableMessage || 'No table metadata loaded yet. Use Fetch Schema to inspect the database.';
@@ -172,7 +197,7 @@
     statusText.textContent = activeCompany ? 'Connected: ' + activeCompany.name : 'Connected';
 
     connectedDbName.textContent = config.name || 'PostgreSQL Database';
-    connectedDbDetails.textContent = `${config.host || 'localhost'}:${config.port || '5432'} • ${config.database || 'public'}`;
+    connectedDbDetails.textContent = `${config.host || 'localhost'}:${config.port || '5432'} · ${config.database || 'public'} · ${typeLabel(config.type)}`;
 
     if (successBanner) {
       successBanner.hidden = false;
@@ -182,7 +207,7 @@
     }
 
     resetSchemaDisplay();
-    if (statLastConnected) statLastConnected.textContent = config.lastTestedAt ? formatTimestamp(config.lastTestedAt) : '—';
+    setLastConnected(config.lastTestedAt);
     populateConnectionDetails(config);
   }
 
@@ -213,13 +238,47 @@
     }
   }
 
-  function updateSchemaStatistics(summary, schemaVersion) {
-    if (statTables) statTables.textContent = summary && summary.table_count !== undefined ? String(summary.table_count) : '—';
-    if (statColumns) statColumns.textContent = summary && summary.column_count !== undefined ? String(summary.column_count) : '—';
+  function plural(count, word) {
+    return count + ' ' + word + (count === 1 ? '' : 's');
+  }
+
+  function typeLabel(type) {
+    const value = (type || 'postgresql').toLowerCase();
+    return value === 'postgresql' ? 'PostgreSQL' : value.toUpperCase();
+  }
+
+  function setLastConnected(timestamp) {
+    if (!statLastConnected) return;
+    const date = timestamp ? new Date(timestamp) : null;
+    if (!date || isNaN(date.getTime())) {
+      statLastConnected.textContent = '—';
+      if (statLastConnectedSub) statLastConnectedSub.textContent = '';
+      return;
+    }
+    statLastConnected.textContent = date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    if (statLastConnectedSub) {
+      statLastConnectedSub.textContent = date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+  }
+
+  function updateSchemaStatistics(summary, schemaVersion, schemaCount) {
+    const tableCount = summary && summary.table_count !== undefined ? Number(summary.table_count) : null;
+    const columnCount = summary && summary.column_count !== undefined ? Number(summary.column_count) : null;
+
+    if (statTables) statTables.textContent = tableCount !== null ? String(tableCount) : '—';
+    if (statColumns) statColumns.textContent = columnCount !== null ? String(columnCount) : '—';
+    if (statTablesSub) statTablesSub.textContent = schemaCount ? 'in ' + plural(schemaCount, 'schema') : '';
+    if (statColumnsSub) statColumnsSub.textContent = tableCount !== null ? 'across ' + plural(tableCount, 'table') : '';
+
     if (statSchemaVersion) {
-      statSchemaVersion.textContent = schemaVersion !== undefined && schemaVersion !== null && schemaVersion !== ''
-        ? String(schemaVersion)
-        : '—';
+      const hasVersion = schemaVersion !== undefined && schemaVersion !== null && schemaVersion !== '';
+      if (hasVersion) {
+        statSchemaVersion.innerHTML = '<span class="dbx-badge dbx-badge--green">Saved</span>';
+        if (statSchemaSub) statSchemaSub.textContent = 'Version ' + schemaVersion;
+      } else {
+        statSchemaVersion.innerHTML = '<span class="dbx-badge dbx-badge--orange">Not saved</span>';
+        if (statSchemaSub) statSchemaSub.textContent = 'Preview only';
+      }
     }
   }
 
@@ -233,12 +292,13 @@
       : schemas.map(function (schema) { return schema.name; }).filter(Boolean);
 
     if (schemaNames) schemaNames.textContent = names.length ? names.join(', ') : '—';
+    if (detailSchemas) detailSchemas.textContent = names.length ? names.join(', ') : '—';
     if (schemaLastRefreshed) {
       schemaLastRefreshed.textContent = stored ? formatTimestamp(schemaDocument.last_introspected_at) : 'Not saved yet';
     }
     if (schemaPreviewBadge) schemaPreviewBadge.hidden = stored;
 
-    updateSchemaStatistics(summary, stored ? schemaDocument.schema_version : null);
+    updateSchemaStatistics(summary, stored ? schemaDocument.schema_version : null, names.length);
     populateTables(schemaDocument);
     populateSchema(schemaDocument);
     populateRelationships(schemaDocument);
@@ -268,38 +328,50 @@
     return values.map(function (value) { return escapeHtml(value); }).join(', ');
   }
 
+  const TABLE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>';
+  const MAX_CHIPS = 8;
+
   function populateTables(schemaDocument) {
-    if (!tablesTbody || !tablesEmpty) return;
+    if (!tablesGrid || !tablesEmpty) return;
 
     const tables = schemaTables(schemaDocument);
+    if (countTables) countTables.textContent = String(tables.length);
 
     if (tables.length === 0) {
-      tablesTbody.innerHTML = '';
+      tablesGrid.innerHTML = '';
       tablesEmpty.hidden = false;
       tablesEmpty.textContent = 'No tables were found in the inspected schemas.';
       return;
     }
 
     tablesEmpty.hidden = true;
-    tablesTbody.innerHTML = tables.map(function (entry) {
+    tablesGrid.innerHTML = tables.map(function (entry) {
       const table = entry.table;
       const columns = table.columns || [];
       const primaryKey = table.primary_key && table.primary_key.columns ? table.primary_key.columns : [];
-      const foreignKeyColumns = [];
-      (table.foreign_keys || []).forEach(function (foreignKey) {
-        (foreignKey.constrained_columns || []).forEach(function (column) {
-          if (foreignKeyColumns.indexOf(column) === -1) foreignKeyColumns.push(column);
-        });
-      });
+      const isView = (table.type || 'table') === 'view';
 
-      return `<tr>
-        <td>${escapeHtml(table.name || '—')}</td>
-        <td>${escapeHtml(entry.schemaName || '—')}</td>
-        <td>${escapeHtml((table.type || 'table') === 'view' ? 'View' : 'Table')}</td>
-        <td>${columns.length}</td>
-        <td>${htmlNames(primaryKey)}</td>
-        <td>${htmlNames(foreignKeyColumns)}</td>
-      </tr>`;
+      const meta = plural(columns.length, 'column') +
+        (primaryKey.length ? ' · PK ' + primaryKey.join(', ') : '');
+
+      const shown = columns.slice(0, MAX_CHIPS).map(function (column) {
+        return '<span class="dbx-chip">' + escapeHtml(column.name || '') + '</span>';
+      }).join('');
+      const extra = columns.length > MAX_CHIPS
+        ? '<span class="dbx-chip dbx-chip--more">+' + (columns.length - MAX_CHIPS) + ' more</span>'
+        : '';
+
+      return `<article class="dbx-tcard">
+        <div class="dbx-tcard__top">
+          <div class="dbx-tcard__name">
+            ${TABLE_ICON}
+            <h3 title="${escapeHtml(table.name || '')}">${escapeHtml(table.name || '—')}</h3>
+          </div>
+          <span class="dbx-badge dbx-badge--gray">${escapeHtml(entry.schemaName || '—')}${isView ? ' · view' : ''}</span>
+        </div>
+        <span class="dbx-tcard__meta">${escapeHtml(meta)}</span>
+        <div class="dbx-chips">${shown}${extra}</div>
+      </article>`;
     }).join('');
   }
 
@@ -330,36 +402,93 @@
       });
     });
 
-    if (rows.length === 0) {
+    columnRows = rows;
+    if (countColumns) countColumns.textContent = String(rows.length);
+
+    // table filter options (schema.table, so equal names in two schemas stay apart)
+    if (columnTableFilter) {
+      const seen = [];
+      rows.forEach(function (row) {
+        const key = row.schema + '.' + row.table;
+        if (seen.indexOf(key) === -1) seen.push(key);
+      });
+      columnTableFilter.innerHTML = '<option value="">All tables</option>' + seen.map(function (key) {
+        return '<option value="' + escapeHtml(key) + '">' + escapeHtml(key.replace(/^\./, '')) + '</option>';
+      }).join('');
+    }
+
+    renderColumnRows();
+  }
+
+  function renderColumnRows() {
+    if (!schemaTbody || !schemaEmpty) return;
+
+    const query = columnSearch ? columnSearch.value.trim().toLowerCase() : '';
+    const tableKey = columnTableFilter ? columnTableFilter.value : '';
+
+    const visible = columnRows.filter(function (row) {
+      if (tableKey && (row.schema + '.' + row.table) !== tableKey) return false;
+      if (!query) return true;
+      return String(row.column.name || '').toLowerCase().indexOf(query) !== -1 ||
+        String(row.table || '').toLowerCase().indexOf(query) !== -1 ||
+        String(row.column.data_type || '').toLowerCase().indexOf(query) !== -1;
+    });
+
+    if (columnCountNote) {
+      columnCountNote.textContent = visible.length === columnRows.length
+        ? plural(columnRows.length, 'column') + ' · scroll to see all'
+        : visible.length + ' of ' + plural(columnRows.length, 'column');
+    }
+
+    if (visible.length === 0) {
       schemaTbody.innerHTML = '';
       schemaEmpty.hidden = false;
-      schemaEmpty.textContent = 'No columns were found in the inspected schemas.';
+      schemaEmpty.textContent = columnRows.length === 0
+        ? 'No columns were found in the inspected schemas.'
+        : 'No columns match your search.';
       return;
     }
 
     schemaEmpty.hidden = true;
-    schemaTbody.innerHTML = rows.map(function (entry) {
+    let previousKey = null;
+    schemaTbody.innerHTML = visible.map(function (entry) {
       const column = entry.column;
-      const pkBadge = column.primary_key ? '<span class="badge badge--pk">PK</span>' : '<span class="cell-muted">—</span>';
-      const fkBadge = entry.isForeignKey ? '<span class="badge badge--fk">FK</span>' : '<span class="cell-muted">—</span>';
-      const nullableBadge = column.nullable ? '<span class="badge badge--yes">Yes</span>' : '<span class="badge badge--no">No</span>';
+      const key = entry.schema + '.' + entry.table;
+      const firstOfTable = key !== previousKey;
+      previousKey = key;
+
+      const tableCell = firstOfTable
+        ? '<td class="dbx-tn">' + escapeHtml(entry.table || '—') +
+          (entry.schema ? '<small>' + escapeHtml(entry.schema) + '</small>' : '') + '</td>'
+        : '<td></td>';
+
+      let keys = '';
+      if (column.primary_key) keys += '<span class="dbx-key dbx-key--pk">PK</span>';
+      if (entry.isForeignKey) keys += '<span class="dbx-key dbx-key--fk">FK</span>';
+      if (!keys) keys = '<span class="dbx-none">—</span>';
 
       return `<tr>
-        <td>${escapeHtml(entry.schema || '—')}</td>
-        <td>${escapeHtml(entry.table || '—')}</td>
-        <td>${escapeHtml(column.name || '—')}</td>
-        <td><code>${escapeHtml(column.data_type || '—')}</code></td>
-        <td>${pkBadge}</td>
-        <td>${fkBadge}</td>
-        <td>${nullableBadge}</td>
+        ${tableCell}
+        <td class="dbx-mono">${escapeHtml(column.name || '—')}</td>
+        <td><span class="dbx-type">${escapeHtml(column.data_type || '—')}</span></td>
+        <td>${keys}</td>
       </tr>`;
     }).join('');
+  }
+
+  function relationshipEnd(schemaName, tableName, columns) {
+    const parts = [];
+    if (schemaName) parts.push(schemaName);
+    parts.push(tableName || '—');
+    const base = parts.join('.');
+    return Array.isArray(columns) && columns.length ? base + '.' + columns.join(', ') : base;
   }
 
   function populateRelationships(schemaDocument) {
     if (!relationshipsTbody || !relationshipsEmpty) return;
 
     const relationships = schemaDocument && schemaDocument.relationships ? schemaDocument.relationships : [];
+    if (countRelationships) countRelationships.textContent = String(relationships.length);
 
     if (relationships.length === 0) {
       relationshipsTbody.innerHTML = '';
@@ -370,19 +499,14 @@
 
     relationshipsEmpty.hidden = true;
     relationshipsTbody.innerHTML = relationships.map(function (relationship) {
-      const sourceTable = relationship.source_schema
-        ? relationship.source_schema + '.' + (relationship.source_table || '—')
-        : (relationship.source_table || '—');
-      const targetTable = relationship.target_table
-        ? (relationship.target_schema ? relationship.target_schema + '.' : '') + relationship.target_table
-        : '—';
+      const from = relationshipEnd(relationship.source_schema, relationship.source_table, relationship.source_columns);
+      const to = relationshipEnd(relationship.target_schema, relationship.target_table, relationship.target_columns);
+      const title = relationship.name ? ' title="' + escapeHtml(relationship.name) + '"' : '';
 
-      return `<tr>
-        <td>${escapeHtml(sourceTable)}</td>
-        <td>${htmlNames(relationship.source_columns)}</td>
-        <td>${escapeHtml(targetTable)}</td>
-        <td>${htmlNames(relationship.target_columns)}</td>
-        <td>${escapeHtml(relationship.name || '—')}</td>
+      return `<tr${title}>
+        <td class="dbx-mono">${escapeHtml(from)}</td>
+        <td class="dbx-mono">${escapeHtml(to)}</td>
+        <td><span class="dbx-badge dbx-badge--gray">Many to one</span></td>
       </tr>`;
     }).join('');
   }
@@ -391,7 +515,7 @@
     if (!config) return;
 
     if (detailConnName) detailConnName.textContent = config.name || '—';
-    if (detailDbType) detailDbType.textContent = (config.type || 'postgresql').toUpperCase();
+    if (detailDbType) detailDbType.textContent = typeLabel(config.type);
     if (detailHost) detailHost.textContent = config.host || '—';
     if (detailPort) detailPort.textContent = config.port ? String(config.port) : '—';
     if (detailDbName) detailDbName.textContent = config.database || '—';
@@ -899,7 +1023,7 @@
       if (!isSchemaRequestCurrent(token, companyId)) return;
 
       renderSchema(schemaDocument, { mode: 'preview' });
-      setSchemaStatus('Schema preview loaded. Use Refresh Schema to save this snapshot.', 'warning');
+      setSchemaStatus('', ''); // the orange "Preview not saved" notice already says this
       notify('Schema fetched. Preview only until you refresh it.', 'success');
     }).catch(function (error) {
       if (!isSchemaRequestCurrent(token, companyId)) return;
@@ -1149,6 +1273,8 @@
 
   function init() {
     connectDbBtn.addEventListener('click', function () { openModal('create'); });
+    if (columnSearch) columnSearch.addEventListener('input', renderColumnRows);
+    if (columnTableFilter) columnTableFilter.addEventListener('change', renderColumnRows);
     modalClose.addEventListener('click', closeModal);
     modalCancel.addEventListener('click', closeModal);
     if (modalCancelSubmitting) modalCancelSubmitting.addEventListener('click', closeModal);
