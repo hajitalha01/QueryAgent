@@ -9,6 +9,7 @@ a deterministic, JSON-serializable metadata document.
 import hashlib
 import json
 import logging
+import re
 from typing import Any
 
 from sqlalchemy import inspect
@@ -416,6 +417,31 @@ def fingerprint_schema(metadata: dict[str, Any]) -> str:
     return hashlib.sha256(
         canonical_metadata(metadata).encode("utf-8")
     ).hexdigest()
+
+
+_FINGERPRINT_PATTERN = re.compile(r"[0-9a-f]{64}")
+
+
+def is_valid_schema_fingerprint(value: Any) -> bool:
+    """Return True only for a lowercase 64-character SHA-256 hex digest."""
+    return (
+        isinstance(value, str)
+        and _FINGERPRINT_PATTERN.fullmatch(value) is not None
+    )
+
+
+def schema_snapshot_fingerprint_is_valid(
+    metadata: Any,
+    fingerprint: Any,
+) -> bool:
+    """Verify a stored fingerprint against the recomputed metadata hash."""
+    if not is_valid_schema_fingerprint(fingerprint):
+        return False
+    try:
+        recomputed = fingerprint_schema(metadata)
+    except (TypeError, ValueError):
+        return False
+    return recomputed == fingerprint
 
 
 def summarize_schema(metadata: dict[str, Any]) -> dict[str, Any]:

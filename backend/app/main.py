@@ -11,6 +11,7 @@ from sqlalchemy import text
 from app.api.v1.auth import router as auth_router
 from app.api.v1.companies import router as companies_router
 from app.api.v1.database_connections import router as database_router
+from app.api.v1.conversations import router as conversations_router
 
 from app.db.session import engine
 from app.core.config import settings
@@ -113,6 +114,8 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(companies_router, prefix="/api/v1")
 
 app.include_router(database_router, prefix="/api/v1")
+
+app.include_router(conversations_router, prefix="/api/v1")
 
 
 @app.get("/")

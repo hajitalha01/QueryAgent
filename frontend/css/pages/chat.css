@@ -607,6 +607,84 @@ body {
   padding: 10px 14px;
 }
 
+.chat-message--loading .message-text {
+  color: var(--qa-text-muted);
+  font-style: italic;
+}
+
+.chat-message--clarification .message-text {
+  background: var(--qa-page);
+  border: 1px solid var(--qa-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.chat-message--unsupported .message-text {
+  color: var(--qa-text-muted);
+}
+
+.chat-message--generation-failed .message-text,
+.chat-message--validation-rejected .message-text {
+  background: var(--qa-danger-soft);
+  border: 1px solid var(--qa-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.chat-message--validation-pending .message-text {
+  background: var(--qa-page);
+  border: 1px solid var(--qa-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.message-status {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--qa-text-muted);
+}
+
+.message-status--generation-failed,
+.message-status--validation-rejected {
+  color: var(--qa-danger);
+}
+
+.message-status--validation-pending {
+  color: var(--qa-text-muted);
+}
+
+.message-issues {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--qa-border);
+  border-radius: 12px;
+  background: var(--qa-page);
+}
+
+.message-issues__title {
+  margin-bottom: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--qa-text-muted);
+}
+
+.message-issues__list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--qa-text);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+}
+
+.message-issues__item + .message-issues__item {
+  margin-top: 4px;
+}
+
 .composer__input,
 .composer__input:focus,
 .composer__input:focus-visible {

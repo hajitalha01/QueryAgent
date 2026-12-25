@@ -95,6 +95,26 @@ class Settings(BaseSettings):
     # are regenerable copies written only after the database commits.
     SCHEMA_FILE_STORAGE_DIR: str | None = None
 
+    # Chat conversations: how much recent history is prepared as LLM context
+    # and when older messages become eligible for summarization. Raw
+    # messages are always retained in PostgreSQL; these limits only bound
+    # what is sent as context and the size of the stored summary.
+    CHAT_CONTEXT_MAX_MESSAGES: int = Field(default=20, ge=1, le=100)
+    CHAT_CONTEXT_MAX_CHARS: int = Field(default=24000, ge=1000, le=100000)
+    CHAT_SUMMARY_TRIGGER_MESSAGES: int = Field(default=20, ge=1, le=500)
+    CHAT_SUMMARY_MAX_CHARS: int = Field(default=4000, ge=500, le=12000)
+    # Per-authenticated-user chat message budget (in-memory sliding window).
+    CHAT_MESSAGE_RATE_LIMIT: int = Field(default=20, ge=1, le=1000)
+    CHAT_MESSAGE_RATE_WINDOW_SECONDS: int = Field(default=60, ge=1, le=86400)
+    # Local LLM capacity protection (one shared in-process gate).
+    LOCAL_LLM_MAX_CONCURRENCY: int = Field(default=1, ge=1, le=32)
+    LOCAL_LLM_INFERENCE_ACQUIRE_TIMEOUT_SECONDS: float = Field(
+        default=2.0, gt=0, le=60
+    )
+    # Maximum page sizes for conversation/message list endpoints.
+    CHAT_LIST_MAX_LIMIT: int = Field(default=100, ge=1, le=100)
+    CHAT_MESSAGE_MAX_LIMIT: int = Field(default=200, ge=1, le=200)
+
     # Insecure SSL modes (disable/allow/prefer) are always refused in
     # production. In development they require this explicit opt-in.
     DB_ALLOW_INSECURE_SSL: bool = False

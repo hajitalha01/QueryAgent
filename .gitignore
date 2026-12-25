@@ -25,3 +25,44 @@ Thumbs.db
 # database_schema_snapshots JSONB rows; never commit customer schema data)
 backend/schema_storage/*
 !backend/schema_storage/.gitkeep
+
+# Local LLM model files (downloaded weights are large; paste them into
+# backend/model/ locally, never commit them)
+backend/model/*
+!backend/model/.gitkeep
+
+# Virtual environments
+.venv*/
+venv*/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+
+# Virtual environments
+.venv*/
+venv*/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+
+# Node dependencies
+node_modules/
+
+# Python virtual environments
+.venv*/
+venv*/
+
+# Build and cache
+dist/
+build/
+.coverage
+htmlcov/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3

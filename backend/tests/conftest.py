@@ -30,10 +30,12 @@ os.environ.update({
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.v1.conversations import reset_conversation_turn_guard  # noqa: E402
 from app.core.rate_limit import limiter  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
 from app.main import app as fastapi_app  # noqa: E402
+from app.model.loader import reset_inference_gate  # noqa: E402
 import app.models  # noqa: E402,F401
 
 
@@ -41,6 +43,8 @@ import app.models  # noqa: E402,F401
 def fresh_database():
     Base.metadata.create_all(engine)
     limiter.reset()
+    reset_inference_gate()
+    reset_conversation_turn_guard()
     yield
     Base.metadata.drop_all(engine)
 

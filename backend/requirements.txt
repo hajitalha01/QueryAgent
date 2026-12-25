@@ -1,6 +1,14 @@
 
+langchain-community
+langchain-core
+llama-cpp-python
+
+
 # Backend Framework
 fastapi[standard]
+
+# SQL parser for Phase 5 deterministic validation (PostgreSQL dialect)
+sqlglot==25.34.1
 
 # Database and ORM
 sqlalchemy

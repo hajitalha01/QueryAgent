@@ -26,6 +26,7 @@ from app.services.schema_introspection_service import (
     SchemaIntrospectionError,
     fingerprint_schema,
     inspect_database,
+    schema_snapshot_fingerprint_is_valid,
     summarize_schema
 )
 
@@ -251,7 +252,12 @@ def refresh_schema(
     else:
         previous_fingerprint = snapshot.fingerprint
 
-        if snapshot.fingerprint == fingerprint:
+        stored_fingerprint_is_valid = schema_snapshot_fingerprint_is_valid(
+            snapshot.metadata_json,
+            snapshot.fingerprint,
+        )
+
+        if stored_fingerprint_is_valid and snapshot.fingerprint == fingerprint:
             snapshot.last_introspected_at = now
             changes = diff_schema_metadata(
                 snapshot.metadata_json,

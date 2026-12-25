@@ -52,6 +52,9 @@ from app.schemas.database_schema import (
     SchemaStoredSummaryResponse,
     schema_document
 )
+from app.services.conversation_service import (
+    invalidate_schema_anchors_for_connection,
+)
 from app.services.customer_database_service import (
     CustomerDatabaseConnectionError
 )
@@ -282,9 +285,16 @@ def save_database_connection(
     connection.last_test_ok = True
 
     # A snapshot describes the old server/database. It must not be shown as if
-    # it belonged to the new target after the connection is repointed.
+    # it belonged to the new target after the connection is repointed, and
+    # existing conversations must require an explicit re-anchor even when the
+    # new target happens to have an identical schema shape.
     if target_changed:
         delete_schema_snapshot(db, connection.id)
+        invalidate_schema_anchors_for_connection(
+            db,
+            company_id=company.id,
+            connection_id=connection.id,
+        )
 
     try:
         db.commit()
