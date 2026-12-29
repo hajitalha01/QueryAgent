@@ -1129,6 +1129,9 @@
       companies = list;
       if (preferredId) session.setActiveCompanyId(preferredId);
       activeCompany = session.pickActiveCompany(companies);
+      if (window.QAStore && window.QAStore.setCompany) {
+        window.QAStore.setCompany(activeCompany ? activeCompany.id : null);
+      }
       renderCompanies();
       return loadConnection();
     }).catch(function (error) {
@@ -1210,6 +1213,9 @@
   function handleCompanyChange() {
     session.setActiveCompanyId(companySelect.value);
     activeCompany = session.pickActiveCompany(companies);
+    if (window.QAStore && window.QAStore.setCompany) {
+      window.QAStore.setCompany(activeCompany ? activeCompany.id : null);
+    }
     currentConnection = null;
     showDisconnectedState();
     loadConnection();

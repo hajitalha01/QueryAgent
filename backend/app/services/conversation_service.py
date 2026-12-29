@@ -13,9 +13,10 @@ Message contents and summaries are never logged.
 """
 
 import logging
+import secrets
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import ValidationError
@@ -273,7 +274,11 @@ def list_conversations(
                 Conversation.user_id == user_id,
                 Conversation.company_id == company_id,
             )
-            .order_by(Conversation.updated_at.desc(), Conversation.id.desc())
+            .order_by(
+                Conversation.pinned.desc(),
+                Conversation.updated_at.desc(),
+                Conversation.id.desc(),
+            )
             .limit(page_size)
             .offset(page_offset)
         ).all()
@@ -308,8 +313,36 @@ def update_conversation(
     """
     fields = data.model_fields_set
 
+    # Pin/unpin alone must not change updated_at, otherwise pinned chats
+    # would reorder relative to each other just because they were toggled.
+    pin_only = (
+        "pinned" in fields
+        and data.pinned is not None
+        and "title" not in fields
+        and "database_connection_id" not in fields
+    )
+    if pin_only:
+        db.execute(
+            update(Conversation)
+            .where(
+                Conversation.id == conversation.id,
+                Conversation.user_id == conversation.user_id,
+                Conversation.company_id == conversation.company_id,
+            )
+            .values(
+                pinned=data.pinned,
+                updated_at=Conversation.updated_at,
+            )
+        )
+        _commit(db, "update")
+        _refresh_after_commit(db, conversation, "update")
+        return conversation
+
     if "title" in fields and data.title is not None:
         conversation.title = data.title
+
+    if "pinned" in fields and data.pinned is not None:
+        conversation.pinned = data.pinned
 
     if "database_connection_id" in fields:
         if data.database_connection_id is None:
@@ -335,6 +368,74 @@ def update_conversation(
     _commit(db, "update")
     _refresh_after_commit(db, conversation, "update")
     return conversation
+
+
+def create_share_link(db: Session, conversation: Conversation) -> str:
+    """Return the conversation's share token, creating one if needed.
+
+    The token is an unguessable capability issued only to an authenticated
+    owner through the conversation-scoped endpoint. Sharing does not change
+    the conversation's updated_at ordering.
+    """
+    if conversation.share_token:
+        return conversation.share_token
+
+    token = ""
+    for _ in range(5):
+        candidate = secrets.token_urlsafe(32)
+        exists = db.scalar(
+            select(Conversation.id).where(
+                Conversation.share_token == candidate
+            )
+        )
+        if exists is None:
+            token = candidate
+            break
+    if not token:
+        raise ConversationServiceError("The conversation share link could not be created.")
+
+    db.execute(
+        update(Conversation)
+        .where(
+            Conversation.id == conversation.id,
+            Conversation.user_id == conversation.user_id,
+            Conversation.company_id == conversation.company_id,
+        )
+        .values(
+            share_token=token,
+            shared_at=datetime.now(timezone.utc),
+            updated_at=Conversation.updated_at,
+        )
+    )
+    _commit(db, "share")
+    _refresh_after_commit(db, conversation, "share")
+    return token
+
+
+def get_shared_conversation(
+    db: Session, token: str
+) -> tuple[Conversation, list[Message]]:
+    """Resolve a public share token to read-only conversation content."""
+    if not token:
+        raise ConversationNotFoundError("Shared conversation not found")
+
+    conversation = db.scalar(
+        select(Conversation).where(Conversation.share_token == token)
+    )
+    if conversation is None:
+        raise ConversationNotFoundError("Shared conversation not found")
+
+    messages = list(
+        db.scalars(
+            select(Message)
+            .where(
+                Message.conversation_id == conversation.id,
+                Message.role.in_([ROLE_USER, ROLE_ASSISTANT]),
+            )
+            .order_by(Message.created_at.asc(), Message.id.asc())
+        ).all()
+    )
+    return conversation, messages
 
 
 def reanchor_conversation(

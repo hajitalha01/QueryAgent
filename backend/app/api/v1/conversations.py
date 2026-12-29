@@ -27,6 +27,7 @@ from app.schemas.conversation import (
     ConversationCreate,
     ConversationReanchorRequest,
     ConversationResponse,
+    ConversationShareResponse,
     ConversationUpdate,
     MESSAGE_CONTENT_MAX_LENGTH,
     MessageCreate,
@@ -34,6 +35,8 @@ from app.schemas.conversation import (
     MessageResponse,
     QUERY_RESULT_MAX_BYTES,
     QueryResultResponse,
+    SharedConversationResponse,
+    SharedMessageResponse,
     _serialize_python_value,
 )
 from app.schemas.question_understanding import QuestionUnderstanding
@@ -173,6 +176,13 @@ def _public_message_response(message: Message) -> MessageResponse:
 router = APIRouter(
     prefix="/companies/{company_id}/conversations",
     tags=["Conversations"]
+)
+
+# Public read-only share-link endpoint. Access is authorized solely by the
+# unguessable capability token, which is issued only to the conversation owner.
+share_router = APIRouter(
+    prefix="/shared/conversations",
+    tags=["Shared Conversations"]
 )
 
 logger = logging.getLogger("queryagent.conversations")
@@ -684,6 +694,53 @@ def update_conversation(
         ) from exc
     except ConversationServiceError as exc:
         raise _map_service_error(exc) from exc
+
+
+@router.post(
+    "/{conversation_id}/share",
+    response_model=ConversationShareResponse,
+)
+def share_conversation(
+    conversation_id: uuid.UUID,
+    company: Company = Depends(get_owned_company),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    conversation = _get_scoped_conversation(
+        db,
+        company=company,
+        current_user=current_user,
+        conversation_id=conversation_id,
+    )
+    try:
+        token = conversation_service.create_share_link(db, conversation)
+    except ConversationServiceError as exc:
+        raise _map_service_error(exc) from exc
+    return ConversationShareResponse(token=token)
+
+
+@share_router.get("/{token}", response_model=SharedConversationResponse)
+def get_shared_conversation(
+    token: str,
+    db: Session = Depends(get_db),
+):
+    try:
+        conversation, messages = conversation_service.get_shared_conversation(
+            db, token
+        )
+    except ConversationNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Shared conversation not found",
+        ) from exc
+
+    return SharedConversationResponse(
+        title=conversation.title,
+        messages=[
+            SharedMessageResponse.model_validate(message)
+            for message in messages
+        ],
+    )
 
 
 @router.post(

@@ -135,28 +135,227 @@ function serve() {
   await page.click('.faq-question >> nth=0');
   ok(await page.locator('.faq-item--open').count() === 1, 'FAQ item expands');
 
-  // ---- Recent chat menu + collapsible sidebar
+  // ---- Recent chat persistence/actions + collapsible sidebar
   console.log('\n== sidebar features');
-  await page.evaluate(() => localStorage.setItem('qa_conversations', JSON.stringify([
-    { id: 'a1', title: 'First chat', messages: [], createdAt: 1, updatedAt: Date.now() },
-    { id: 'a2', title: 'Second chat', messages: [], createdAt: 1, updatedAt: Date.now() - 1000 }])));
+  const SIDEBAR_COMPANY_ID = '44444444-4444-4444-4444-444444444444';
+  const SIDEBAR_TOKEN = 'share-token-fixture-1234567890';
+  const sidebarState = {
+    conversations: [
+      { id: 'c1', company_id: SIDEBAR_COMPANY_ID, title: 'First chat', pinned: false, created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-01T10:00:00Z', last_message_at: '2026-01-01T10:00:00Z' },
+      { id: 'c2', company_id: SIDEBAR_COMPANY_ID, title: 'Second chat', pinned: false, created_at: '2026-01-01T11:00:00Z', updated_at: '2026-01-01T11:00:00Z', last_message_at: '2026-01-01T11:00:00Z' }
+    ],
+    patchBodies: [],
+    deleteCount: 0,
+    sharePosts: 0,
+    failDelete: false
+  };
+  const serverOrderedConversations = () => sidebarState.conversations.slice().sort((a, b) => {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return Date.parse(b.updated_at) - Date.parse(a.updated_at);
+  });
+  ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await ctx.route('**/api/v1/**', (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const json = (status, body) => route.fulfill({
+      status,
+      contentType: 'application/json',
+      headers: {
+        'Access-Control-Allow-Origin': request.headers().origin || '*',
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept'
+      },
+      body: JSON.stringify(body)
+    });
+    if (method === 'OPTIONS') return json(200, {});
+    if (url.pathname.endsWith('/auth/me')) return json(200, FIXTURE_USER);
+    if (url.pathname.endsWith('/companies/')) return json(200, [{ id: SIDEBAR_COMPANY_ID, name: 'Acme Traders' }]);
+    if (url.pathname.endsWith('/companies/' + SIDEBAR_COMPANY_ID + '/database')) return json(200, { id: 'connection-1' });
+    if (method === 'GET' && url.pathname.endsWith('/companies/' + SIDEBAR_COMPANY_ID + '/conversations')) {
+      return json(200, serverOrderedConversations());
+    }
+    const conversationMatch = url.pathname.match(new RegExp('/companies/' + SIDEBAR_COMPANY_ID + '/conversations/([^/]+)(?:/(share|messages))?$'));
+    if (conversationMatch) {
+      const id = decodeURIComponent(conversationMatch[1]);
+      const action = conversationMatch[2];
+      const conv = sidebarState.conversations.find((item) => item.id === id);
+      if (action === 'share' && method === 'POST') {
+        if (!conv) return json(404, { detail: 'Conversation not found' });
+        sidebarState.sharePosts += 1;
+        return json(200, { token: SIDEBAR_TOKEN });
+      }
+      if (action === 'messages' && method === 'GET') {
+        if (!conv) return json(404, { detail: 'Conversation not found' });
+        return json(200, [
+          { id: id + '-m1', conversation_id: id, role: 'user', content: 'Hello ' + conv.title, created_at: '2026-01-01T11:00:00Z' },
+          { id: id + '-m2', conversation_id: id, role: 'assistant', content: 'Hi there.', created_at: '2026-01-01T11:00:01Z' }
+        ]);
+      }
+      if (method === 'PATCH') {
+        if (!conv) return json(404, { detail: 'Conversation not found' });
+        const payload = JSON.parse(request.postData() || '{}');
+        sidebarState.patchBodies.push({ id, payload });
+        if (Object.prototype.hasOwnProperty.call(payload, 'title')) {
+          if (typeof payload.title !== 'string' || !payload.title.trim()) return json(422, { detail: 'Title must not be empty' });
+          conv.title = payload.title.trim();
+        }
+        if (Object.prototype.hasOwnProperty.call(payload, 'pinned')) conv.pinned = !!payload.pinned;
+        return json(200, Object.assign({}, conv));
+      }
+      if (method === 'DELETE') {
+        sidebarState.deleteCount += 1;
+        if (sidebarState.failDelete) return json(500, { detail: 'The conversation deletion could not be saved.' });
+        if (!conv) return json(404, { detail: 'Conversation not found' });
+        sidebarState.conversations = sidebarState.conversations.filter((item) => item.id !== id);
+        return json(200, { message: 'Conversation deleted' });
+      }
+    }
+    if (method === 'GET' && url.pathname.endsWith('/shared/conversations/' + SIDEBAR_TOKEN)) {
+      return json(200, {
+        title: 'Renamed chat',
+        messages: [
+          { id: 's1', role: 'user', content: 'Shared question', created_at: '2026-01-01T11:00:00Z' },
+          { id: 's2', role: 'assistant', content: '<img src=x onerror="window.__sharedXss=1"> Safe answer', created_at: '2026-01-01T11:00:01Z' }
+        ]
+      });
+    }
+    return json(404, { detail: 'Not Found' });
+  });
+  page = await ctx.newPage();
+  const sidebarErrors = [];
+  page.on('pageerror', (e) => sidebarErrors.push('pageerror: ' + e.message));
   await page.goto(`${base}/pages/database.html`);
-  await page.hover('.recent-chat-row >> nth=1');
-  await page.click('.recent-chat-row >> nth=1 >> .recent-chat-menu-btn');
-  ok((await page.locator('.chat-menu button').allTextContents()).join() === 'Pin,Rename,Share,Delete', 'chat menu has Pin/Rename/Share/Delete');
-  await page.click('.chat-menu [data-act=pin]');
-  ok((await page.locator('.recent-chat-item__text').first().textContent()) === 'Second chat', 'pinned chat moves to top');
-  await page.hover('.recent-chat-row >> nth=0');
-  await page.click('.recent-chat-row >> nth=0 >> .recent-chat-menu-btn');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('qa-auth-pending'));
+  await page.waitForSelector('.recent-chat-row');
+
+  const rowFor = (title) => page.locator('.recent-chat-row').filter({ hasText: title });
+  const rowTitles = async () => (await page.locator('.recent-chat-item__text').allTextContents()).map((t) => t.trim());
+
+  ok((await rowTitles()).join('|') === 'Second chat|First chat', 'sidebar lists server conversations newest first');
+
+  // Hover reveals the compact pin and menu buttons without hiding the title.
+  const firstRow = rowFor('First chat');
+  ok(await firstRow.locator('.recent-chat-pin-btn').evaluate((el) => getComputedStyle(el).opacity) === '0', 'pin button hidden before hover');
+  ok(await firstRow.locator('.recent-chat-menu-btn').evaluate((el) => getComputedStyle(el).opacity) === '0', 'menu button hidden before hover');
+  await firstRow.hover();
+  await page.waitForFunction(() => {
+    const row = Array.from(document.querySelectorAll('.recent-chat-row')).find((el) => el.textContent.includes('First chat'));
+    if (!row) return false;
+    return getComputedStyle(row.querySelector('.recent-chat-pin-btn')).opacity === '1' &&
+      getComputedStyle(row.querySelector('.recent-chat-menu-btn')).opacity === '1';
+  });
+  ok(await firstRow.locator('.recent-chat-pin-btn').evaluate((el) => getComputedStyle(el).opacity) === '1', 'hover reveals pin button');
+  ok(await firstRow.locator('.recent-chat-menu-btn').evaluate((el) => getComputedStyle(el).opacity) === '1', 'hover reveals menu button');
+  ok((await firstRow.locator('.recent-chat-item__text').textContent()).trim() === 'First chat', 'title remains visible on hover');
+
+  // Pin persists through the API and survives a refresh; unpin restores normal order.
+  await firstRow.locator('.recent-chat-pin-btn').click();
+  await page.waitForFunction(() => document.querySelector('.recent-chat-item__text').textContent.trim() === 'First chat');
+  ok((await rowTitles()).join('|') === 'First chat|Second chat', 'pin moves chat to top');
+  ok(JSON.stringify(sidebarState.patchBodies[0]) === JSON.stringify({ id: 'c1', payload: { pinned: true } }), 'pin uses PATCH persistence');
+  ok(await rowFor('First chat').locator('.recent-chat-pin-btn').getAttribute('aria-label') === 'Unpin chat', 'pinned button offers unpin');
+  await page.reload();
+  await page.waitForSelector('.recent-chat-row');
+  ok((await rowTitles()).join('|') === 'First chat|Second chat', 'pinned order persists after refresh');
+  await rowFor('First chat').locator('.recent-chat-pin-btn').click();
+  await page.waitForFunction(() => document.querySelector('.recent-chat-item__text').textContent.trim() === 'Second chat');
+  ok((await rowTitles()).join('|') === 'Second chat|First chat', 'unpin returns chat to normal history');
+
+  // Three-dot menu contents, single instance, outside-click and keyboard close.
+  await rowFor('First chat').hover();
+  await rowFor('First chat').locator('.recent-chat-menu-btn').click();
+  ok(await page.locator('.chat-menu').count() === 1, 'three-dot menu opens once');
+  ok((await page.locator('.chat-menu button').allTextContents()).map((t) => t.trim()).join('|') === 'Rename|Share|Delete', 'menu has Rename/Share/Delete');
+  const menuBox = await page.locator('.chat-menu').boundingBox();
+  ok(menuBox && menuBox.x >= 0 && menuBox.y >= 0 && menuBox.x + menuBox.width <= 1280 && menuBox.y + menuBox.height <= 900, 'menu is positioned inside viewport');
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('role') === 'menuitem'), 'menu focuses its first item for keyboard use');
+  await page.keyboard.press('ArrowDown');
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-act') === 'share'), 'menu supports arrow-key navigation');
+  await page.keyboard.press('Escape');
+  ok(await page.locator('.chat-menu').count() === 0, 'Escape closes menu');
+  await rowFor('First chat').hover();
+  await rowFor('First chat').locator('.recent-chat-menu-btn').click();
+  await page.mouse.click(1000, 500);
+  ok(await page.locator('.chat-menu').count() === 0, 'outside click closes menu');
+
+  // Inline rename validates and persists; clicking a row still opens the chat.
+  await rowFor('First chat').hover();
+  await rowFor('First chat').locator('.recent-chat-menu-btn').click();
   await page.click('.chat-menu [data-act=rename]');
-  await page.fill('.recent-chat-rename', 'Renamed');
+  await page.fill('.recent-chat-rename', '   ');
   await page.keyboard.press('Enter');
-  ok((await page.locator('.recent-chat-item__text').first().textContent()) === 'Renamed', 'rename works');
-  await page.hover('.recent-chat-row >> nth=0');
-  await page.click('.recent-chat-row >> nth=0 >> .recent-chat-menu-btn');
+  ok((await rowTitles()).includes('First chat'), 'blank rename is rejected');
+  await rowFor('First chat').hover();
+  await rowFor('First chat').locator('.recent-chat-menu-btn').click();
+  await page.click('.chat-menu [data-act=rename]');
+  await page.fill('.recent-chat-rename', '  Renamed chat  ');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('.recent-chat-item__text')).some((el) => el.textContent.trim() === 'Renamed chat'));
+  ok((await rowTitles()).includes('Renamed chat'), 'rename updates sidebar immediately');
+  ok(sidebarState.conversations.some((c) => c.id === 'c1' && c.title === 'Renamed chat'), 'rename is trimmed and persisted via API');
+
+  // Share creates a real link, copies it, and opens a safe read-only viewer.
+  await rowFor('Renamed chat').hover();
+  await rowFor('Renamed chat').locator('.recent-chat-menu-btn').click();
+  await page.click('.chat-menu [data-act=share]');
+  await page.waitForSelector('#qa-share-link');
+  const shareLink = await page.inputValue('#qa-share-link');
+  ok(shareLink === `${base}/pages/shared-chat.html?token=${SIDEBAR_TOKEN}`, 'share dialog contains shareable link');
+  await page.click('[data-dialog=copy]');
+  await page.waitForFunction(() => document.querySelector('[data-dialog=copy]').textContent.trim() === 'Copied');
+  ok(await page.evaluate(() => navigator.clipboard.readText()) === shareLink, 'copy link copies the share URL');
+  await page.click('[data-dialog=close]');
+  const sharedErrors = [];
+  const sharedPage = await ctx.newPage();
+  sharedPage.on('pageerror', (e) => sharedErrors.push(e.message));
+  await sharedPage.goto(shareLink);
+  await sharedPage.waitForSelector('.shared-message');
+  ok((await sharedPage.locator('#shared-title').textContent()) === 'Renamed chat', 'shared viewer shows conversation title');
+  ok(await sharedPage.locator('.shared-message').count() === 2, 'shared viewer shows read-only messages');
+  ok(await sharedPage.locator('.shared-message img').count() === 0 && await sharedPage.evaluate(() => !window.__sharedXss), 'shared viewer escapes message content');
+  ok(sharedErrors.length === 0, 'shared viewer has no page errors: ' + sharedErrors.join(' | '));
+  await sharedPage.close();
+
+  // Delete requires confirmation, handles API errors, persists, and closes an active chat.
+  sidebarState.failDelete = true;
+  await rowFor('Renamed chat').hover();
+  await rowFor('Renamed chat').locator('.recent-chat-menu-btn').click();
+  await page.click('.chat-menu [data-act=delete]');
+  ok(await page.locator('.qa-dialog[role=alertdialog]').count() === 1, 'delete opens confirmation dialog');
+  ok(await page.locator('[data-dialog=confirm]').evaluate((el) => el.classList.contains('btn-danger')), 'delete confirmation uses destructive styling');
+  await page.click('[data-dialog=confirm]');
+  await page.waitForSelector('.qa-toast--error');
+  ok(await rowFor('Renamed chat').count() === 1, 'failed delete keeps the chat in the sidebar');
+  await page.click('[data-dialog=cancel]');
+  sidebarState.failDelete = false;
+  await rowFor('Renamed chat').hover();
+  await rowFor('Renamed chat').locator('.recent-chat-menu-btn').click();
   await page.click('.chat-menu [data-act=delete]');
   await page.click('[data-dialog=confirm]');
-  ok(await page.locator('.recent-chat-row').count() === 1, 'delete works');
+  await page.waitForFunction(() => document.querySelectorAll('.recent-chat-row').length === 1);
+  ok(!(await rowTitles()).includes('Renamed chat'), 'confirmed delete removes chat from sidebar');
+  await page.reload();
+  await page.waitForSelector('.recent-chat-row');
+  ok(await page.locator('.recent-chat-row').count() === 1 && !(await rowTitles()).includes('Renamed chat'), 'deleted chat does not return after refresh');
+
+  // Opening a chat and deleting the currently open conversation resets the page.
+  await rowFor('Second chat').locator('.recent-chat-item__text').click();
+  await page.waitForURL('**/chat.html');
+  await page.waitForSelector('.chat-message');
+  await rowFor('Second chat').hover();
+  await rowFor('Second chat').locator('.recent-chat-menu-btn').click();
+  await page.click('.chat-menu [data-act=delete]');
+  await page.click('[data-dialog=confirm]');
+  await page.waitForFunction(() => document.querySelectorAll('.recent-chat-row').length === 0);
+  ok(await page.locator('#chat-section').evaluate((el) => el.hidden), 'deleting the open chat returns to the welcome state');
+  await page.reload();
+  await page.waitForFunction(() => !document.documentElement.classList.contains('qa-auth-pending'));
+  ok(await page.locator('.recent-chat-row').count() === 0, 'deleting the open chat stays deleted after refresh');
+  ok(sidebarErrors.length === 0, 'sidebar actions have no page errors: ' + sidebarErrors.join(' | '));
+
   await page.click('#sidebar-collapse');
   await page.waitForTimeout(400);
   ok(Math.round(await page.locator('.sidebar').evaluate((e) => e.getBoundingClientRect().width)) === 68, 'sidebar collapses to icon rail');

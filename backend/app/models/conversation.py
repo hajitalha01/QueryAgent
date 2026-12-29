@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -50,6 +50,28 @@ class Conversation(Base):
         String(255),
         default="New conversation",
         nullable=False
+    )
+
+    # Pinned conversations appear at the top of the user's recent chats.
+    pinned: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default=false(),
+        nullable=False
+    )
+
+    # Capability token for a read-only public share link. The token is only
+    # returned by the owner-scoped share endpoint, never in list responses.
+    share_token: Mapped[str | None] = mapped_column(
+        String(64),
+        unique=True,
+        index=True,
+        nullable=True
+    )
+
+    shared_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
     )
 
     # Rolling summary of the messages up to summary_up_to_message_id.

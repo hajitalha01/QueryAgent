@@ -308,6 +308,7 @@ class ConversationUpdate(BaseModel):
 
     title: str | None = Field(default=None, max_length=TITLE_MAX_LENGTH)
     database_connection_id: uuid.UUID | None = None
+    pinned: bool | None = None
 
     @field_validator("title")
     @classmethod
@@ -343,6 +344,7 @@ class ConversationResponse(BaseModel):
     database_connection_id: uuid.UUID | None = None
     schema_fingerprint: str | None = None
     title: str
+    pinned: bool = False
     summary: str | None = None
     message_count: int
     last_message_at: datetime | None = None
@@ -350,6 +352,30 @@ class ConversationResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ConversationShareResponse(BaseModel):
+    """Owner-scoped response containing the capability token for a share link."""
+
+    token: str
+
+
+class SharedMessageResponse(BaseModel):
+    """Public, read-only message view (no metadata or ownership fields)."""
+
+    id: uuid.UUID
+    role: str
+    content: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SharedConversationResponse(BaseModel):
+    """Public, read-only view of a shared conversation."""
+
+    title: str
+    messages: list[SharedMessageResponse]
 
 
 class MessageCreate(BaseModel):

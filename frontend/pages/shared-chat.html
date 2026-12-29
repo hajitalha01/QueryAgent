@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared chat - QueryAgent</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="icon" sizes="any" href="../favicon.ico">
+  <meta name="description" content="Read-only shared QueryAgent conversation.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/base/reset.css">
+  <link rel="stylesheet" href="../css/base/variables.css">
+  <link rel="stylesheet" href="../css/base/typography.css">
+  <link rel="stylesheet" href="../css/components/buttons.css">
+  <link rel="stylesheet" href="../css/pages/shared-chat.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/shared/config.js"></script>
+  <script src="../js/shared/api.js"></script>
+</head>
+<body class="shared-chat-page">
+  <header class="shared-header">
+    <a class="shared-brand" href="../../website/index.html" aria-label="QueryAgent home">
+      <span class="shared-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          <path d="M8 9h8"/>
+        </svg>
+      </span>
+      <span class="shared-brand__name">QueryAgent</span>
+    </a>
+    <span class="shared-badge">Read-only shared chat</span>
+  </header>
+
+  <main class="shared-main" id="shared-main">
+    <div class="shared-loading" id="shared-loading" role="status">Loading shared conversation...</div>
+
+    <section class="shared-error" id="shared-error" role="alert" hidden>
+      <h1 class="shared-error__title" id="shared-error-title">This shared chat is unavailable</h1>
+      <p class="shared-error__text" id="shared-error-text">The link may be invalid, or the shared conversation may have been deleted.</p>
+      <a class="btn-primary" href="login.html">Go to QueryAgent</a>
+    </section>
+
+    <section class="shared-conversation" id="shared-conversation" aria-labelledby="shared-title" hidden>
+      <div class="shared-title-row">
+        <div>
+          <p class="shared-eyebrow">Shared conversation</p>
+          <h1 class="shared-title" id="shared-title"></h1>
+        </div>
+      </div>
+      <div class="shared-messages" id="shared-messages" role="list"></div>
+      <p class="shared-empty" id="shared-empty" hidden>This conversation has no messages yet.</p>
+    </section>
+  </main>
+
+  <script src="../js/pages/shared-chat.js" defer></script>
+</body>
+</html>

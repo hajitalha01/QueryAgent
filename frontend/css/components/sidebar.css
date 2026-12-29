@@ -471,14 +471,15 @@
 }
 
 .recent-chat-row .recent-chat-item {
-  padding-right: 36px;
+  padding-right: 64px;
 }
 
+.recent-chat-pin-btn,
 .recent-chat-menu-btn {
   position: absolute;
   top: 50%;
-  right: 4px;
   transform: translateY(-50%);
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -490,24 +491,50 @@
   transition: opacity var(--qa-fast) var(--qa-ease), background-color var(--qa-fast) var(--qa-ease);
 }
 
+.recent-chat-pin-btn {
+  right: 32px;
+}
+
+.recent-chat-menu-btn {
+  right: 4px;
+}
+
+.recent-chat-pin-btn svg,
 .recent-chat-menu-btn svg {
   width: 16px;
   height: 16px;
 }
 
+.recent-chat-row:hover .recent-chat-pin-btn,
+.recent-chat-row:focus-within .recent-chat-pin-btn,
 .recent-chat-row:hover .recent-chat-menu-btn,
 .recent-chat-row:focus-within .recent-chat-menu-btn,
 .recent-chat-row--menu-open .recent-chat-menu-btn,
+.recent-chat-pin-btn:focus-visible,
 .recent-chat-menu-btn:focus-visible {
   opacity: 1;
 }
 
+.recent-chat-row--pinned .recent-chat-pin-btn {
+  opacity: 1;
+  color: var(--sb-icon-active);
+}
+
+@media (hover: none) {
+  .recent-chat-pin-btn,
+  .recent-chat-menu-btn {
+    opacity: 1;
+  }
+}
+
+.recent-chat-pin-btn:hover,
 .recent-chat-menu-btn:hover,
 .recent-chat-row--menu-open .recent-chat-menu-btn {
   background-color: var(--sb-active);
   color: var(--sb-text-strong);
 }
 
+.recent-chat-pin-btn:focus-visible,
 .recent-chat-menu-btn:focus-visible {
   outline: none;
   box-shadow: var(--qa-shadow-focus);
@@ -547,9 +574,14 @@
   box-shadow: var(--qa-shadow-focus);
 }
 
+.recent-chat-row--editing .recent-chat-pin-btn,
 .recent-chat-row--editing .recent-chat-menu-btn,
 .recent-chat-row--editing .recent-chat-item__time {
   display: none;
+}
+
+.recent-chat-row--editing .recent-chat-item {
+  padding-right: 12px;
 }
 
 /* Menu is appended to <body> so the sidebar never clips it */
@@ -647,6 +679,28 @@
   margin: 8px 0 20px;
   color: var(--qa-text-muted);
   overflow-wrap: anywhere;
+}
+
+.qa-dialog__text--tight {
+  margin-bottom: 12px;
+}
+
+.recent-chat-share-link {
+  width: 100%;
+  height: var(--control-h);
+  margin-bottom: 16px;
+  padding: 0 10px;
+  border: 1px solid var(--qa-border-strong);
+  border-radius: var(--qa-radius);
+  background-color: var(--qa-page);
+  color: var(--qa-text-strong);
+  font-size: var(--fs-base);
+}
+
+.recent-chat-share-link:focus {
+  outline: none;
+  border-color: var(--qa-primary);
+  box-shadow: var(--qa-shadow-focus);
 }
 
 .qa-dialog__actions {

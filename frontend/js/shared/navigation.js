@@ -1,93 +1,73 @@
 (function () {
   'use strict';
 
-  var STORE_KEY = 'qa_conversations';
   var ACTIVE_KEY = 'qa_active_conversation';
   var NEW_FLAG = 'qa_new_chat_pending';
 
-  function readAll() {
+  function hasApi() {
+    return !!(window.QA && window.QA.api && window.QA.session);
+  }
+
+  function getActive() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return sessionStorage.getItem(ACTIVE_KEY);
     } catch (e) {
-      return [];
+      return null;
     }
   }
 
-  function writeAll(list) {
+  function setActive(id) {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(list));
+      sessionStorage.setItem(ACTIVE_KEY, id);
     } catch (e) {
-      /* storage unavailable */
+      /* ignore */
     }
   }
 
-  var RESULT_STORE_KEY = 'qa_query_results';
-
-  function readResults() {
+  function clearActive() {
     try {
-      var raw = localStorage.getItem(RESULT_STORE_KEY);
-      var parsed = raw ? JSON.parse(raw) : {};
-      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      sessionStorage.removeItem(ACTIVE_KEY);
     } catch (e) {
-      return {};
+      /* ignore */
     }
   }
 
-  function writeResults(map) {
+  function startNew() {
+    clearActive();
     try {
-      localStorage.setItem(RESULT_STORE_KEY, JSON.stringify(map));
+      sessionStorage.setItem(NEW_FLAG, '1');
     } catch (e) {
-      /* storage unavailable */
+      /* ignore */
     }
   }
 
-  function normalizeResult(result) {
-    if (!result || typeof result !== 'object') return null;
-    var columns = Array.isArray(result.columns) ? result.columns : [];
-    var rows = Array.isArray(result.rows) ? result.rows : [];
-    if (!columns.length || !rows.length) return null;
-    return {
-      id: result.id || null,
-      question: result.question || '',
-      explanation: result.explanation || '',
-      columns: columns,
-      rows: rows,
-      totalRecords: typeof result.totalRecords === 'number' ? result.totalRecords : rows.length
-    };
-  }
-
-  function setQueryResult(id, result) {
-    if (!id) return false;
-    var normalized = normalizeResult(result);
-    if (!normalized) return false;
-    var map = readResults();
-    map[id] = normalized;
-    writeResults(map);
-    return true;
-  }
-
-  function getQueryResult(id) {
-    if (!id) return null;
-    return normalizeResult(readResults()[id]);
-  }
-
-  function uid() {
-    return 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  function consumeNewFlag() {
+    var value = null;
+    try {
+      value = sessionStorage.getItem(NEW_FLAG);
+      sessionStorage.removeItem(NEW_FLAG);
+    } catch (e) {
+      /* ignore */
+    }
+    return value === '1';
   }
 
   function escapeHtml(text) {
     var div = document.createElement('div');
-    div.textContent = text;
+    div.textContent = text == null ? '' : String(text);
     return div.innerHTML;
   }
 
   function formatTime(ts) {
-    try {
-      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-      return '';
+    if (!ts) return '';
+    var date = new Date(ts);
+    if (isNaN(date.getTime())) return '';
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function toast(message, type) {
+    if (window.QA && typeof window.QA.toast === 'function') {
+      window.QA.toast(message, type || 'info');
     }
   }
 
@@ -98,46 +78,345 @@
   var ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
 
+  var state = {
+    companyId: null,
+    conversations: [],
+    initPromise: null
+  };
+
+  var fetchSeq = 0;
   var openMenu = null;
 
-  function closeChatMenu() {
-    if (openMenu) {
-      openMenu.el.remove();
-      openMenu.btn.setAttribute('aria-expanded', 'false');
-      openMenu.row.classList.remove('recent-chat-row--menu-open');
-      openMenu = null;
-    }
-  }
-
-  function toast(message, type) {
-    if (window.QA && typeof window.QA.toast === 'function') window.QA.toast(message, type || 'info');
-  }
-
-  function conversationText(conv) {
-    var lines = [conv.title || 'New conversation', ''];
-    (conv.messages || []).forEach(function (m) {
-      lines.push((m.role === 'user' ? 'You: ' : 'QueryAgent: ') + m.content);
+  function sortConversations(list) {
+    return (Array.isArray(list) ? list.slice() : []).sort(function (a, b) {
+      var ap = a && a.pinned ? 1 : 0;
+      var bp = b && b.pinned ? 1 : 0;
+      if (ap !== bp) return bp - ap;
+      var at = Date.parse((a && (a.updated_at || a.created_at)) || '') || 0;
+      var bt = Date.parse((b && (b.updated_at || b.created_at)) || '') || 0;
+      return bt - at;
     });
-    return lines.join('\n');
   }
 
-  function shareConversation(conv) {
-    var text = conversationText(conv);
-    if (navigator.share) {
-      navigator.share({ title: conv.title || 'QueryAgent chat', text: text }).catch(function () { /* cancelled */ });
-      return;
+  function findConversation(id) {
+    for (var i = 0; i < state.conversations.length; i++) {
+      if (state.conversations[i].id === id) return state.conversations[i];
     }
-    var done = function () { toast('Conversation copied to clipboard', 'success'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { toast('Could not copy the conversation', 'error'); });
-    } else {
+    return null;
+  }
+
+  function conversationPath(id) {
+    return '/companies/' + encodeURIComponent(state.companyId) +
+      '/conversations/' + encodeURIComponent(id);
+  }
+
+  function fetchConversations() {
+    if (!state.companyId || !hasApi()) {
+      fetchSeq += 1;
+      state.conversations = [];
+      renderRecent();
+      return Promise.resolve([]);
+    }
+    var companyId = state.companyId;
+    var seq = ++fetchSeq;
+    return window.QA.api.get(
+      '/companies/' + encodeURIComponent(companyId) + '/conversations?limit=50'
+    ).then(function (list) {
+      if (seq !== fetchSeq || companyId !== state.companyId) {
+        return sortConversations(state.conversations);
+      }
+      state.conversations = Array.isArray(list) ? list.slice() : [];
+      renderRecent();
+      return sortConversations(state.conversations);
+    });
+  }
+
+  function reload() {
+    if (!state.companyId) {
+      state.conversations = [];
+      renderRecent();
+      return Promise.resolve([]);
+    }
+    return fetchConversations();
+  }
+
+  function initStore() {
+    if (state.initPromise) return state.initPromise;
+    if (!hasApi()) {
+      state.initPromise = Promise.resolve([]);
+      renderRecent();
+      return state.initPromise;
+    }
+
+    state.initPromise = window.QA.session.whenReady()
+      .then(function () {
+        return window.QA.session.loadCompanies(false);
+      })
+      .then(function (companies) {
+        var company = window.QA.session.pickActiveCompany(
+          Array.isArray(companies) ? companies : []
+        );
+        state.companyId = company && company.id ? company.id : null;
+        if (!state.companyId) {
+          state.conversations = [];
+          renderRecent();
+          return [];
+        }
+        return fetchConversations();
+      });
+    return state.initPromise;
+  }
+
+  function setCompany(companyId) {
+    var nextId = companyId || null;
+    if (state.companyId === nextId && state.initPromise) {
+      return state.initPromise;
+    }
+    state.companyId = nextId;
+    if (!nextId) {
+      fetchSeq += 1;
+      state.conversations = [];
+      state.initPromise = Promise.resolve([]);
+      renderRecent();
+      return state.initPromise;
+    }
+    state.initPromise = reload();
+    return state.initPromise;
+  }
+
+  function setConversations(list) {
+    state.conversations = Array.isArray(list) ? list.slice() : [];
+    renderRecent();
+  }
+
+  function upsertConversation(conv) {
+    if (!conv || !conv.id) return;
+    var found = false;
+    state.conversations = state.conversations.map(function (item) {
+      if (item.id === conv.id) {
+        found = true;
+        return Object.assign({}, item, conv);
+      }
+      return item;
+    });
+    if (!found) {
+      state.conversations.push(Object.assign({}, conv));
+    }
+    renderRecent();
+  }
+
+  function renameConversation(id, title) {
+    var conv = findConversation(id);
+    if (!conv) return Promise.reject(new Error('Conversation not found.'));
+    if (!state.companyId) return Promise.reject(new Error('No company is available.'));
+    var oldTitle = conv.title || '';
+    var nextTitle = String(title || '').trim();
+    if (!nextTitle) return Promise.reject(new Error('Title cannot be empty.'));
+    if (nextTitle === oldTitle) return Promise.resolve(conv);
+
+    // Optimistic update; rolled back if the server rejects the change.
+    conv.title = nextTitle;
+    renderRecent();
+
+    return window.QA.api.patch(conversationPath(id), { title: nextTitle })
+      .then(function (updated) {
+        upsertConversation(updated || Object.assign({}, conv, { title: nextTitle }));
+        return updated || conv;
+      })
+      .catch(function (err) {
+        conv.title = oldTitle;
+        renderRecent();
+        throw err;
+      });
+  }
+
+  function togglePinConversation(id) {
+    var conv = findConversation(id);
+    if (!conv) return Promise.reject(new Error('Conversation not found.'));
+    if (!state.companyId) return Promise.reject(new Error('No company is available.'));
+    var oldPinned = !!conv.pinned;
+    var nextPinned = !oldPinned;
+
+    // Optimistic update; server response is authoritative on success.
+    conv.pinned = nextPinned;
+    renderRecent();
+
+    return window.QA.api.patch(conversationPath(id), { pinned: nextPinned })
+      .then(function (updated) {
+        upsertConversation(updated || Object.assign({}, conv, { pinned: nextPinned }));
+        return updated || conv;
+      })
+      .catch(function (err) {
+        conv.pinned = oldPinned;
+        renderRecent();
+        throw err;
+      });
+  }
+
+  function removeConversation(id) {
+    if (!state.companyId) return Promise.reject(new Error('No company is available.'));
+    return window.QA.api.del(conversationPath(id)).then(function (result) {
+      state.conversations = state.conversations.filter(function (item) {
+        return item.id !== id;
+      });
+      if (getActive() === id) clearActive();
+      renderRecent();
+      document.dispatchEvent(new CustomEvent('qa:conversationdeleted', { detail: { id: id } }));
+      return result;
+    });
+  }
+
+  function shareConversation(id) {
+    if (!state.companyId) return Promise.reject(new Error('No company is available.'));
+    return window.QA.api.post(conversationPath(id) + '/share', {}).then(function (result) {
+      if (!result || typeof result.token !== 'string' || !result.token) {
+        throw new Error('The share link could not be created.');
+      }
+      return result.token;
+    });
+  }
+
+  function closeChatMenu(restoreFocus) {
+    if (!openMenu) return;
+    var current = openMenu;
+    openMenu = null;
+    current.el.remove();
+    current.btn.setAttribute('aria-expanded', 'false');
+    current.row.classList.remove('recent-chat-row--menu-open');
+    if (restoreFocus && current.btn.focus) current.btn.focus();
+  }
+
+  function startRename(row, conv) {
+    var textEl = row.querySelector('.recent-chat-item__text');
+    if (!textEl) return;
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'recent-chat-rename';
+    input.value = conv.title || '';
+    input.maxLength = 255;
+    input.setAttribute('aria-label', 'Rename chat');
+    row.classList.add('recent-chat-row--editing');
+    textEl.replaceWith(input);
+    input.focus();
+    input.select();
+
+    var finished = false;
+    function finish(save) {
+      if (finished) return;
+      finished = true;
+      var value = input.value.trim();
+      var oldTitle = conv.title || '';
+      if (!save || value === oldTitle) {
+        renderRecent();
+        return;
+      }
+      if (!value) {
+        toast('Title cannot be empty.', 'error');
+        renderRecent();
+        return;
+      }
+      QAStore.rename(conv.id, value).catch(function (err) {
+        toast((err && err.message) || 'Could not rename chat.', 'error');
+      });
+    }
+    input.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
+    input.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    input.addEventListener('blur', function () { finish(true); });
+  }
+
+  function buildShareLink(token) {
+    try {
+      return new URL('shared-chat.html?token=' + encodeURIComponent(token), window.location.href).href;
+    } catch (e) {
+      return 'shared-chat.html?token=' + encodeURIComponent(token);
+    }
+  }
+
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
       var ta = document.createElement('textarea');
       ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy the conversation', 'error'); }
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       ta.remove();
+      if (ok) resolve();
+      else reject(new Error('Copy failed'));
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return legacyCopy(text);
+      });
     }
+    return legacyCopy(text);
+  }
+
+  function openShareDialog(conv, link) {
+    var overlay = document.createElement('div');
+    overlay.className = 'qa-dialog-overlay';
+    overlay.innerHTML =
+      '<div class="qa-dialog" role="dialog" aria-modal="true" aria-labelledby="qa-share-title">' +
+        '<h2 class="qa-dialog__title" id="qa-share-title">Share chat</h2>' +
+        '<p class="qa-dialog__text qa-dialog__text--tight">Anyone with this link can view a read-only copy of “' +
+          escapeHtml(conv.title || 'New conversation') + '”.</p>' +
+        '<input class="recent-chat-share-link" id="qa-share-link" type="text" readonly aria-label="Share link">' +
+        '<div class="qa-dialog__actions">' +
+          '<button type="button" class="btn-secondary" data-dialog="close">Close</button>' +
+          '<button type="button" class="btn-primary" data-dialog="copy">Copy link</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var input = overlay.querySelector('#qa-share-link');
+    input.value = link;
+    input.addEventListener('click', function () { input.select(); });
+
+    var previous = document.activeElement;
+    function close() {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey, true);
+      if (previous && previous.focus) previous.focus();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    }
+    document.addEventListener('keydown', onKey, true);
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay || e.target.closest('[data-dialog="close"]')) {
+        close();
+        return;
+      }
+      if (e.target.closest('[data-dialog="copy"]')) {
+        var btn = e.target.closest('[data-dialog="copy"]');
+        btn.disabled = true;
+        copyText(link).then(function () {
+          toast('Link copied to clipboard', 'success');
+          btn.textContent = 'Copied';
+          btn.disabled = false;
+        }, function () {
+          input.focus();
+          input.select();
+          toast('Could not copy the link. Select it and copy manually.', 'error');
+          btn.disabled = false;
+        });
+      }
+    });
+
+    var copyBtn = overlay.querySelector('[data-dialog="copy"]');
+    if (copyBtn) copyBtn.focus();
   }
 
   function confirmDelete(conv) {
@@ -154,7 +433,12 @@
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
+
+    var confirmBtn = overlay.querySelector('[data-dialog="confirm"]');
+    var cancelBtn = overlay.querySelector('[data-dialog="cancel"]');
     var previous = document.activeElement;
+    var deleting = false;
+
     function close() {
       overlay.remove();
       document.removeEventListener('keydown', onKey, true);
@@ -162,50 +446,29 @@
     }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
     document.addEventListener('keydown', onKey, true);
+
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay || e.target.closest('[data-dialog="cancel"]')) close();
-      if (e.target.closest('[data-dialog="confirm"]')) {
-        var wasActive = QAStore.getActive() === conv.id;
-        QAStore.remove(conv.id);
+      if (e.target === overlay || e.target.closest('[data-dialog="cancel"]')) {
         close();
-        toast('Chat deleted', 'success');
-        if (wasActive && document.getElementById('chat-section')) {
-          QAStore.startNew();
-          document.dispatchEvent(new CustomEvent('qa:newchat'));
-        }
+        return;
+      }
+      if (e.target.closest('[data-dialog="confirm"]')) {
+        if (deleting) return;
+        deleting = true;
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
+        QAStore.remove(conv.id).then(function () {
+          close();
+          toast('Chat deleted', 'success');
+        }, function (err) {
+          deleting = false;
+          confirmBtn.disabled = false;
+          cancelBtn.disabled = false;
+          toast((err && err.message) || 'Could not delete chat.', 'error');
+        });
       }
     });
-    overlay.querySelector('[data-dialog="confirm"]').focus();
-  }
-
-  function startRename(row, conv) {
-    var textEl = row.querySelector('.recent-chat-item__text');
-    if (!textEl) return;
-    var input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'recent-chat-rename';
-    input.value = conv.title || '';
-    input.maxLength = 80;
-    input.setAttribute('aria-label', 'Rename chat');
-    row.classList.add('recent-chat-row--editing');
-    textEl.replaceWith(input);
-    input.focus();
-    input.select();
-    var finished = false;
-    function finish(save) {
-      if (finished) return;
-      finished = true;
-      var value = input.value.trim();
-      if (save && value && value !== conv.title) QAStore.rename(conv.id, value);
-      else renderRecent();
-    }
-    input.addEventListener('keydown', function (e) {
-      e.stopPropagation();
-      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
-      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-    });
-    input.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
-    input.addEventListener('blur', function () { finish(true); });
+    confirmBtn.focus();
   }
 
   function showChatMenu(btn, row, conv) {
@@ -214,7 +477,6 @@
     menu.className = 'chat-menu';
     menu.setAttribute('role', 'menu');
     menu.innerHTML =
-      '<button type="button" role="menuitem" data-act="pin"><span class="chat-menu__icon">' + ICON_PIN + '</span>' + (conv.pinned ? 'Unpin' : 'Pin') + '</button>' +
       '<button type="button" role="menuitem" data-act="rename"><span class="chat-menu__icon">' + ICON_EDIT + '</span>Rename</button>' +
       '<button type="button" role="menuitem" data-act="share"><span class="chat-menu__icon">' + ICON_SHARE + '</span>Share</button>' +
       '<div class="chat-menu__divider"></div>' +
@@ -222,7 +484,8 @@
     document.body.appendChild(menu);
 
     var r = btn.getBoundingClientRect();
-    var mw = menu.offsetWidth, mh = menu.offsetHeight;
+    var mw = menu.offsetWidth;
+    var mh = menu.offsetHeight;
     var left = Math.min(r.right - 4, window.innerWidth - mw - 8);
     var top = r.bottom + 4;
     if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
@@ -237,12 +500,50 @@
       var item = e.target.closest('[data-act]');
       if (!item) return;
       var act = item.getAttribute('data-act');
-      if (act === 'pin') { closeChatMenu(); QAStore.togglePin(conv.id); }
-      else if (act === 'rename') { closeChatMenu(); startRename(row, conv); }
-      else if (act === 'share') { closeChatMenu(); shareConversation(conv); }
+      if (act === 'rename') { closeChatMenu(); startRename(row, conv); }
+      else if (act === 'share') { closeChatMenu(); handleShare(conv); }
       else if (act === 'delete') { confirmDelete(conv); }
     });
-    menu.querySelector('button').focus();
+    menu.addEventListener('keydown', function (e) {
+      var items = Array.prototype.slice.call(menu.querySelectorAll('button[role="menuitem"]'));
+      if (!items.length) return;
+      var index = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[(index + 1) % items.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[(index - 1 + items.length) % items.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        items[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        items[items.length - 1].focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeChatMenu(true);
+      } else if (e.key === 'Tab') {
+        closeChatMenu();
+      }
+    });
+    var firstItem = menu.querySelector('button[role="menuitem"]');
+    if (firstItem) firstItem.focus();
+  }
+
+  function handleShare(conv) {
+    QAStore.share(conv.id).then(function (token) {
+      openShareDialog(conv, buildShareLink(token));
+    }, function (err) {
+      toast((err && err.message) || 'Could not create share link.', 'error');
+    });
+  }
+
+  function handlePin(conv) {
+    QAStore.togglePin(conv.id).catch(function (err) {
+      toast((err && err.message) || 'Could not update pin.', 'error');
+    });
   }
 
   function renderRecent() {
@@ -251,7 +552,7 @@
 
     closeChatMenu();
     var activeId = QAStore.getActive();
-    var items = QAStore.list();
+    var items = sortConversations(state.conversations);
     list.innerHTML = '';
 
     if (!items.length) {
@@ -270,10 +571,25 @@
       link.className = 'recent-chat-item' + (conv.id === activeId ? ' recent-chat-item--active' : '');
       link.href = 'chat.html';
       link.setAttribute('data-conversation-id', conv.id);
+      link.title = conv.title || 'New conversation';
+      if (conv.id === activeId) link.setAttribute('aria-current', 'page');
       link.innerHTML =
         '<span class="recent-chat-item__icon" aria-hidden="true">' + (conv.pinned ? ICON_PIN : ICON_CHAT) + '</span>' +
         '<span class="recent-chat-item__text">' + escapeHtml(conv.title || 'New conversation') + '</span>' +
-        '<span class="recent-chat-item__time">' + formatTime(conv.updatedAt) + '</span>';
+        '<span class="recent-chat-item__time">' + formatTime(conv.last_message_at || conv.updated_at || conv.created_at) + '</span>';
+
+      var pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'recent-chat-pin-btn' + (conv.pinned ? ' is-pinned' : '');
+      pinBtn.setAttribute('aria-label', conv.pinned ? 'Unpin chat' : 'Pin chat');
+      pinBtn.setAttribute('aria-pressed', String(!!conv.pinned));
+      pinBtn.title = conv.pinned ? 'Unpin chat' : 'Pin chat';
+      pinBtn.innerHTML = ICON_PIN;
+      pinBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        handlePin(conv);
+      });
 
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -290,140 +606,42 @@
       });
 
       li.appendChild(link);
+      li.appendChild(pinBtn);
       li.appendChild(btn);
       list.appendChild(li);
     });
   }
 
   document.addEventListener('click', function (e) {
-    if (openMenu && !openMenu.el.contains(e.target)) closeChatMenu();
+    if (openMenu && !openMenu.el.contains(e.target) && !openMenu.btn.contains(e.target)) {
+      closeChatMenu();
+    }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeChatMenu();
+    if (e.key === 'Escape') closeChatMenu(true);
   });
-  window.addEventListener('resize', closeChatMenu);
+  window.addEventListener('resize', function () { closeChatMenu(); });
+  window.addEventListener('scroll', function () { closeChatMenu(); }, true);
 
   var QAStore = {
-    list: function () {
-      return readAll().sort(function (a, b) {
-        if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-    },
-    rename: function (id, title) {
-      var all = readAll();
-      var conv = all.filter(function (c) { return c.id === id; })[0];
-      if (!conv) return;
-      conv.title = title;
-      writeAll(all);
-      this.renderRecent();
-    },
-    togglePin: function (id) {
-      var all = readAll();
-      var conv = all.filter(function (c) { return c.id === id; })[0];
-      if (!conv) return;
-      conv.pinned = !conv.pinned;
-      writeAll(all);
-      this.renderRecent();
-    },
-    remove: function (id) {
-      writeAll(readAll().filter(function (c) { return c.id !== id; }));
-      var results = readResults();
-      Object.keys(results).forEach(function (k) {
-        if (results[k] && results[k].conversationId === id) delete results[k];
-      });
-      writeResults(results);
-      if (this.getActive() === id) this.clearActive();
-      this.renderRecent();
-    },
-    get: function (id) {
-      return readAll().filter(function (c) {
-        return c.id === id;
-      })[0] || null;
-    },
-    create: function () {
-      var all = readAll();
-      var conv = {
-        id: uid(),
-        title: 'New conversation',
-        messages: [],
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-      };
-      all.push(conv);
-      writeAll(all);
-      return conv.id;
-    },
-    ensureActive: function () {
-      var id = this.getActive();
-      if (!id || !this.get(id)) {
-        id = this.create();
-        this.setActive(id);
-      }
-      return id;
-    },
-    getActive: function () {
-      try {
-        return sessionStorage.getItem(ACTIVE_KEY);
-      } catch (e) {
-        return null;
-      }
-    },
-    setActive: function (id) {
-      try {
-        sessionStorage.setItem(ACTIVE_KEY, id);
-      } catch (e) {
-        /* ignore */
-      }
-    },
-    clearActive: function () {
-      try {
-        sessionStorage.removeItem(ACTIVE_KEY);
-      } catch (e) {
-        /* ignore */
-      }
-    },
-    append: function (id, role, content, meta) {
-      var all = readAll();
-      var conv = all.filter(function (c) {
-        return c.id === id;
-      })[0];
-      if (!conv) return;
-
-      var message = { role: role, content: content, ts: Date.now() };
-      if (meta && meta.responseId) {
-        message.responseId = meta.responseId;
-        message.hasQueryData = meta.hasQueryData === true;
-      }
-      conv.messages.push(message);
-      if (role === 'user' && (!conv.title || conv.title === 'New conversation')) {
-        conv.title = content.trim().slice(0, 40) || 'New conversation';
-      }
-      conv.updatedAt = Date.now();
-      writeAll(all);
-      this.renderRecent();
-    },
-    startNew: function () {
-      this.clearActive();
-      try {
-        sessionStorage.setItem(NEW_FLAG, '1');
-      } catch (e) {
-        /* ignore */
-      }
-    },
-    consumeNewFlag: function () {
-      var value = null;
-      try {
-        value = sessionStorage.getItem(NEW_FLAG);
-        sessionStorage.removeItem(NEW_FLAG);
-      } catch (e) {
-        /* ignore */
-      }
-      return value === '1';
-    },
-    renderRecent: renderRecent,
-    setQueryResult: setQueryResult,
-    getQueryResult: getQueryResult
+    init: initStore,
+    reload: reload,
+    setCompany: setCompany,
+    getCompanyId: function () { return state.companyId; },
+    list: function () { return sortConversations(state.conversations); },
+    get: function (id) { return findConversation(id); },
+    setConversations: setConversations,
+    upsert: upsertConversation,
+    rename: renameConversation,
+    togglePin: togglePinConversation,
+    remove: removeConversation,
+    share: shareConversation,
+    getActive: getActive,
+    setActive: setActive,
+    clearActive: clearActive,
+    startNew: startNew,
+    consumeNewFlag: consumeNewFlag,
+    renderRecent: renderRecent
   };
 
   window.QAStore = QAStore;
@@ -476,6 +694,7 @@
       e.preventDefault();
       var id = link.getAttribute('data-conversation-id');
       QAStore.setActive(id);
+      renderRecent();
 
       if (document.getElementById('chat-section')) {
         document.dispatchEvent(new CustomEvent('qa:loadconversation', { detail: { id: id } }));
@@ -484,7 +703,10 @@
       }
     });
 
-    renderRecent();
+    initStore().catch(function () {
+      state.conversations = [];
+      renderRecent();
+    });
   }
 
   function handleLogout() {

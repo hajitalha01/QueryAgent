@@ -583,42 +583,30 @@
     });
   }
 
-  const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-
   function renderRecent(list) {
-    if (list) conversationList = list;
-    if (!recentChatsList) return;
-    recentChatsList.innerHTML = '';
-
-    if (!conversationList.length) {
-      const emptyState = document.createElement('li');
-      emptyState.className = 'empty-recent';
-      emptyState.textContent = 'No recent chats';
-      recentChatsList.appendChild(emptyState);
+    if (window.QAStore) {
+      if (Array.isArray(list)) QAStore.setConversations(list);
+      else QAStore.renderRecent();
       return;
     }
-
-    conversationList.slice(0, 8).forEach(function (conv) {
-      const li = document.createElement('li');
-      li.className = 'recent-chat-row';
-
-      const link = document.createElement('a');
-      link.className = 'recent-chat-item' + (conv.id === activeConversationId ? ' recent-chat-item--active' : '');
-      link.href = 'chat.html';
-      link.setAttribute('data-conversation-id', conv.id);
-      link.innerHTML =
-        '<span class="recent-chat-item__icon" aria-hidden="true">' + ICON_CHAT + '</span>' +
-        '<span class="recent-chat-item__text">' + escapeHtml(conv.title || 'New conversation') + '</span>' +
-        '<span class="recent-chat-item__time">' + formatTimeLabel(conv.last_message_at || conv.updated_at || conv.created_at) + '</span>';
-
-      li.appendChild(link);
-      recentChatsList.appendChild(li);
-    });
+    if (!recentChatsList) return;
+    recentChatsList.innerHTML = '';
+    const emptyState = document.createElement('li');
+    emptyState.className = 'empty-recent';
+    emptyState.textContent = 'No recent chats';
+    recentChatsList.appendChild(emptyState);
   }
 
   function loadConversationList() {
+    if (window.QAStore) {
+      return QAStore.reload().then(function (list) {
+        conversationList = Array.isArray(list) ? list : [];
+        return conversationList;
+      });
+    }
     return api.get(companyBasePath() + '/conversations?limit=50').then(function (list) {
-      renderRecent(Array.isArray(list) ? list : []);
+      conversationList = Array.isArray(list) ? list : [];
+      renderRecent(conversationList);
       return conversationList;
     });
   }
@@ -678,8 +666,12 @@
     }
     return api.post(companyBasePath() + '/conversations', body).then(function (conv) {
       setActiveConversationId(conv.id);
-      conversationList.unshift(conv);
-      renderRecent();
+      if (window.QAStore) {
+        QAStore.upsert(conv);
+      } else {
+        conversationList.unshift(conv);
+        renderRecent();
+      }
       return conv.id;
     });
   }
@@ -813,19 +805,27 @@
       return;
     }
 
-    session.whenReady()
+    const storeReady = window.QAStore && window.QAStore.init
+      ? window.QAStore.init()
+      : session.whenReady().then(function () {
+          return session.loadCompanies(true);
+        }).then(function (companies) {
+          const company = session.pickActiveCompany(companies || []);
+          if (window.QAStore) window.QAStore.setCompany(company ? company.id : null);
+          return company ? window.QAStore.reload() : [];
+        });
+
+    storeReady
       .then(function () {
-        return session.loadCompanies(true);
-      })
-      .then(function (companies) {
-        const company = session.pickActiveCompany(companies || []);
-        if (!company) {
-          companyId = null;
-          renderRecent([]);
+        companyId = window.QAStore && window.QAStore.getCompanyId
+          ? window.QAStore.getCompanyId()
+          : null;
+        if (!companyId) {
+          conversationList = [];
+          renderRecent();
           showWelcomeInterface();
           return null;
         }
-        companyId = company.id;
         return api.get(companyBasePath() + '/database').then(function (connection) {
           companyConnectionId = connection && connection.id ? connection.id : null;
         }, function (err) {
@@ -838,13 +838,13 @@
       })
       .then(function () {
         if (!companyId) return null;
-        return loadConversationList();
-      })
-      .then(function () {
-        if (companyId) restoreActiveConversation();
+        conversationList = window.QAStore && window.QAStore.list
+          ? window.QAStore.list()
+          : conversationList;
+        restoreActiveConversation();
       })
       .catch(function (err) {
-        renderRecent([]);
+        renderRecent();
         showWelcomeInterface();
         toast((err && err.message) || 'The chat could not be connected to the server.', 'error');
       });
@@ -945,6 +945,17 @@
     document.addEventListener('qa:loadconversation', function (event) {
       if (event.detail && event.detail.id && companyId) {
         loadConversationFromServer(event.detail.id);
+      }
+    });
+
+    document.addEventListener('qa:conversationdeleted', function (event) {
+      const deletedId = event.detail && event.detail.id;
+      if (!deletedId) return;
+      conversationList = window.QAStore && window.QAStore.list
+        ? window.QAStore.list()
+        : conversationList.filter(function (conv) { return conv.id !== deletedId; });
+      if (deletedId === activeConversationId) {
+        resetForNewChat();
       }
     });
 
